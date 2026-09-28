@@ -1,19 +1,52 @@
 @import "tailwindcss";
 
+/* <html data-text-size="large"> 일 때 적용되는 변형. 글자 크기 버튼이 사용한다. */
+@custom-variant large-text (&:where([data-text-size="large"], [data-text-size="large"] *));
+
 :root {
-  --background: #dfefff;
-  --foreground: #171717;
+  --background: #f6f4ee;
+  --foreground: #1b1b1b;
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui,
+    sans-serif;
+}
+
+/* 어르신도 읽기 쉽도록 대비를 높게 잡은 색상 */
+@theme {
+  --color-brand: #0b6e4f;
+  --color-brand-dark: #08563d;
+  --color-brand-soft: #e6f2ec;
+  --color-ink-soft: #444444;
+  --color-line: #d9d4c7;
+  --color-caution: #5c3d00;
+  --color-caution-soft: #fff4d6;
+  --color-danger: #a4161a;
+  --color-danger-soft: #fdecea;
+}
+
+/* 기본 글자 18px, "글자 크게" 선택 시 21px. rem 단위라 화면 전체가 함께 커진다. */
+html {
+  font-size: 112.5%;
+}
+
+html[data-text-size="large"] {
+  font-size: 131.25%;
 }
 
 body {
-  background: linear-gradient(180deg, #dfefff 0%, #d3ebff 100%);
+  background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
 }
