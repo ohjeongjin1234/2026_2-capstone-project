@@ -10,12 +10,6 @@ export type Service = {
 
 export const SERVICES: Service[] = [
   {
-    icon: "📷",
-    title: "약봉투 사진으로 알아보기",
-    description: "사진을 찍으면 무슨 약인지 알려드려요",
-    href: "#scan",
-  },
-  {
     icon: "🔍",
     title: "약 이름으로 찾기",
     description: "약 이름이나 증상으로 찾아보세요",

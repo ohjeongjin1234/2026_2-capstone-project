@@ -1,6 +1,5 @@
 import Link from "next/link";
 import PrescriptionScanner from "@/components/PrescriptionScanner";
-import SearchForm from "@/components/SearchForm";
 import { SERVICES, type Service } from "@/lib/site";
 
 export default function Home() {
@@ -18,7 +17,7 @@ export default function Home() {
       </section>
 
       <nav aria-label="서비스 메뉴">
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-3">
           {SERVICES.map((service) => (
             <li key={service.title}>
               <ServiceTile service={service} />
@@ -28,12 +27,6 @@ export default function Home() {
       </nav>
 
       <PrescriptionScanner />
-
-      <section className="flex flex-col gap-4">
-        <h2 className="text-3xl font-black text-foreground">약 이름으로 찾기</h2>
-        <p className="text-lg text-ink-soft">약 이름, 성분, 증상 중 아는 것을 입력하세요.</p>
-        <SearchForm />
-      </section>
     </main>
   );
 }
@@ -61,7 +54,7 @@ function ServiceTile({ service }: { service: Service }) {
     return (
       <div
         aria-disabled
-        className="flex h-full items-center gap-4 rounded-3xl border-2 border-dashed border-line bg-white/60 p-5 text-foreground/60"
+        className="flex h-full items-center gap-4 rounded-3xl border-2 border-dashed sm:flex-col sm:items-start sm:gap-3 border-line bg-white/60 p-5 text-foreground/60"
       >
         {body}
       </div>
@@ -71,7 +64,7 @@ function ServiceTile({ service }: { service: Service }) {
   return (
     <Link
       href={service.href}
-      className="flex h-full items-center gap-4 rounded-3xl border-2 border-line bg-white p-5 text-foreground transition-colors hover:border-brand hover:bg-brand-soft"
+      className="flex h-full items-center gap-4 rounded-3xl border-2 border-line bg-white sm:flex-col sm:items-start sm:gap-3 p-5 text-foreground transition-colors hover:border-brand hover:bg-brand-soft"
     >
       {body}
     </Link>
