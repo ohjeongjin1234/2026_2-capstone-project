@@ -39,8 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex flex-1 flex-col">{children}</div>
 
         <footer className="mt-8 border-t border-line bg-white">
-          <div className="mx-auto w-full max-w-3xl px-4 py-6">
-            <Disclaimer />
+          <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center gap-1 px-4 py-6 text-center text-sm text-ink-soft">
+            <div>이름: Oh jeong Jin</div>
+            <div>이메일: jmhojj@gmail.com</div>
           </div>
         </footer>
       </body>
