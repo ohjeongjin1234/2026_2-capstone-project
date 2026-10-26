@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
 import TextSizeToggle from "@/components/TextSizeToggle";
+import { getSiteUrl } from "@/lib/site-url";
 import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com"),
+  metadataBase: new URL(getSiteUrl()),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description:
     "처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.",

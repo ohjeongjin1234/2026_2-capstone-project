@@ -1,6 +1,7 @@
 import { SITE_NAME } from "@/lib/site";
+import { getSiteUrl } from "@/lib/site-url";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://example.com").replace(/\/$/, "");
+const SITE_URL = getSiteUrl();
 
 export async function GET() {
   const items = [
@@ -25,9 +26,9 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${SITE_NAME}</title>
+    <title><![CDATA[${SITE_NAME}]]></title>
     <link>${SITE_URL}</link>
-    <description>처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.</description>
+    <description><![CDATA[처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.]]></description>
     <language>ko-kr</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <generator>Next.js</generator>
@@ -51,6 +52,7 @@ export async function GET() {
   return new Response(rss, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
 }
