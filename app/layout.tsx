@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Disclaimer from "@/components/Disclaimer";
+import Logo from "@/components/Logo";
 import TextSizeToggle from "@/components/TextSizeToggle";
 import { getSiteUrl } from "@/lib/site-url";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { NAV_LINKS, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
-  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME} | 맞춤 영양제 추천`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
 };
 
@@ -25,26 +27,73 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1111170610142684"
           crossOrigin="anonymous"
         />
+        {/* Pretendard 한글 웹폰트. 화면에 쓰인 글자만 내려받는 dynamic-subset 버전. */}
+        <link
+          rel="stylesheet"
+          crossOrigin="anonymous"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
       </head>
       <body className="flex min-h-full flex-col">
-        <header className="border-b border-line bg-white">
-          <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" className="flex items-center gap-2 text-lg font-black text-brand sm:text-xl">
-              <span aria-hidden className="hidden text-2xl sm:inline">
-                🌿
-              </span>
-              {SITE_NAME}
+        <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+            <Link href="/" aria-label={`${SITE_NAME} 처음 화면`}>
+              <Logo />
             </Link>
-            <TextSizeToggle />
+            <div className="flex items-center gap-2">
+              <nav aria-label="주요 메뉴" className="hidden md:block">
+                <ul className="flex items-center gap-1">
+                  {NAV_LINKS.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="rounded-full px-4 py-2 text-lg font-bold text-foreground hover:bg-brand-soft hover:text-brand"
+                      >
+                        {link.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <TextSizeToggle />
+            </div>
           </div>
         </header>
 
         <div className="flex flex-1 flex-col">{children}</div>
 
-        <footer className="mt-8 border-t border-line bg-white">
-          <div className="mx-auto flex w-full max-w-3xl flex-col items-center justify-center gap-1 px-4 py-6 text-center text-sm text-ink-soft">
-            <div>이름: Oh jeong Jin</div>
-            <div>이메일: jmhojj@gmail.com</div>
+        <footer className="mt-16 bg-foreground text-white">
+          <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-12 md:grid-cols-[1fr_1.4fr]">
+            <div className="flex flex-col gap-3">
+              <span className="text-2xl font-black tracking-tight">
+                Nutri<span className="text-accent-bright">Vida</span>
+              </span>
+              <p className="leading-8 text-white/80">
+                생명(Vida)을 위한 영양(Nutri).
+                <br />
+                나에게 맞는 영양제를 쉽고 크게 알려드려요.
+              </p>
+              <ul className="flex flex-col gap-1 text-white/80">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="underline-offset-4 hover:text-white hover:underline">
+                      {link.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-col gap-4 rounded-3xl bg-white/5 p-6 [&_p]:text-white/80 [&_strong]:text-white">
+              <Disclaimer />
+            </div>
+          </div>
+          <div className="border-t border-white/10">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-1 px-4 py-6 text-sm text-white/70 sm:flex-row sm:justify-between">
+              <span>© {new Date().getFullYear()} NutriVida · nutrivida.kr</span>
+              <span>
+                운영: Oh jeong Jin · 문의: jmhojj@gmail.com
+              </span>
+            </div>
           </div>
         </footer>
       </body>

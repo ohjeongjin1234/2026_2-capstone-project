@@ -1,4 +1,4 @@
-export const SITE_NAME = "우리집 영양제 길잡이";
+export const SITE_NAME = "NutriVida 뉴트리비다";
 
 export const SITE_DESCRIPTION =
   "나이와 건강 고민에 맞는 영양제 추천부터 영양제 정보, 함께 먹으면 안 되는 조합까지 쉽고 크게 안내합니다.";
@@ -30,3 +30,7 @@ export const SERVICES: Service[] = [
     description: "영양제와 약의 궁합을 알려드려요",
   },
 ];
+
+export const NAV_LINKS = SERVICES.filter((service): service is Service & { href: string } =>
+  Boolean(service.href),
+);

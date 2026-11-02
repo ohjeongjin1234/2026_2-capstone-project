@@ -87,106 +87,111 @@ export default function RecommendForm() {
   const loading = state.status === "loading";
 
   return (
-    <section id="recommend" className="flex scroll-mt-6 flex-col gap-8">
+    <section id="recommend" className="flex scroll-mt-28 flex-col gap-8">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-8 rounded-3xl border-2 border-line bg-white p-6 sm:p-8"
+        className="flex flex-col gap-8 overflow-hidden rounded-[2rem] bg-white shadow-card"
       >
-        <div>
-          <h2 className="text-3xl font-black text-foreground">나에게 맞는 영양제 찾기</h2>
-          <p className="mt-2 text-lg leading-8 text-ink-soft">
+        <div className="bg-brand px-6 py-7 text-white sm:px-8">
+          <p className="text-base font-bold text-white/80">1분이면 끝나요</p>
+          <h2 className="mt-1 text-3xl font-black">나에게 맞는 영양제 찾기</h2>
+          <p className="mt-2 text-lg leading-8 text-white/90">
             몇 가지만 골라주시면 고려해 볼 만한 영양제를 알려드려요.
           </p>
         </div>
 
-        <ChoiceGroup legend="1. 나이대" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
-        <ChoiceGroup legend="2. 성별" options={SEXES} value={sex} onChange={setSex} />
+        <div className="flex flex-col gap-8 px-6 pb-8 sm:px-8">
+          <ChoiceGroup step={1} legend="나이대" options={AGE_GROUPS} value={ageGroup} onChange={setAgeGroup} />
+          <ChoiceGroup step={2} legend="성별" options={SEXES} value={sex} onChange={setSex} />
 
-        {sex === "여성" && (
-          <label className="flex items-center gap-3 rounded-2xl border-2 border-line px-5 py-4 text-lg font-bold text-foreground">
-            <input
-              type="checkbox"
-              checked={pregnant}
-              onChange={(event) => setPregnant(event.target.checked)}
-              className="size-6 accent-brand"
+          {sex === "여성" && (
+            <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-accent-soft px-5 py-4 text-lg font-bold text-foreground">
+              <input
+                type="checkbox"
+                checked={pregnant}
+                onChange={(event) => setPregnant(event.target.checked)}
+                className="size-6 accent-brand"
+              />
+              임신 중이거나 임신을 계획하고 있어요
+            </label>
+          )}
+
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-3 flex items-center gap-3 text-xl font-black text-foreground">
+              <StepBadge step={3} />
+              건강 고민 <span className="text-base font-bold text-ink-soft">(최대 {MAX_CONCERNS}개)</span>
+            </legend>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {CONCERNS.map((concern) => {
+                const checked = concerns.includes(concern.id);
+                const disabled = !checked && concerns.length >= MAX_CONCERNS;
+                return (
+                  <label
+                    key={concern.id}
+                    className={`flex cursor-pointer items-center gap-2 rounded-2xl border-2 px-4 py-3 text-lg font-bold transition has-focus-visible:outline-3 has-focus-visible:outline-brand ${
+                      checked
+                        ? "border-brand bg-brand text-white shadow-card"
+                        : "border-line bg-background text-foreground hover:border-brand hover:bg-white"
+                    } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={() => toggleConcern(concern.id)}
+                      className="sr-only"
+                    />
+                    <span aria-hidden>{concern.icon}</span>
+                    {concern.label}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="flex flex-col gap-3">
+            <label htmlFor="medications" className="flex items-center gap-3 text-xl font-black text-foreground">
+              <StepBadge step={4} />
+              지금 먹고 있는 약 <span className="text-base font-bold text-ink-soft">(선택)</span>
+            </label>
+            <textarea
+              id="medications"
+              value={medications}
+              onChange={(event) => setMedications(event.target.value)}
+              maxLength={300}
+              rows={2}
+              placeholder="예: 혈압약, 와파린, 갑상선약"
+              className="rounded-2xl border-2 border-line bg-background px-5 py-3 text-xl text-foreground placeholder:text-ink-soft/70 focus:border-brand focus:bg-white"
             />
-            임신 중이거나 임신을 계획하고 있어요
-          </label>
-        )}
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-xl font-black text-foreground">
-            3. 건강 고민 <span className="text-base font-bold text-ink-soft">(최대 {MAX_CONCERNS}개)</span>
-          </legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {CONCERNS.map((concern) => {
-              const checked = concerns.includes(concern.id);
-              const disabled = !checked && concerns.length >= MAX_CONCERNS;
-              return (
-                <label
-                  key={concern.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-2xl border-2 px-4 py-3 text-lg font-bold has-focus-visible:outline-3 has-focus-visible:outline-brand ${
-                    checked
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-white text-foreground hover:border-brand"
-                  } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={disabled}
-                    onChange={() => toggleConcern(concern.id)}
-                    className="sr-only"
-                  />
-                  <span aria-hidden>{concern.icon}</span>
-                  {concern.label}
-                </label>
-              );
-            })}
+            <p className="text-base text-ink-soft">함께 먹으면 안 되는 영양제를 걸러내는 데 쓰고, 저장하지 않아요.</p>
           </div>
-        </fieldset>
 
-        <div className="flex flex-col gap-3">
-          <label htmlFor="medications" className="text-xl font-black text-foreground">
-            4. 지금 먹고 있는 약 <span className="text-base font-bold text-ink-soft">(선택)</span>
-          </label>
-          <textarea
-            id="medications"
-            value={medications}
-            onChange={(event) => setMedications(event.target.value)}
-            maxLength={300}
-            rows={2}
-            placeholder="예: 혈압약, 와파린, 갑상선약"
-            className="rounded-2xl border-2 border-foreground/40 bg-white px-5 py-3 text-xl text-foreground placeholder:text-ink-soft/70 focus:border-brand"
-          />
-          <p className="text-base text-ink-soft">함께 먹으면 안 되는 영양제를 걸러내는 데 쓰고, 저장하지 않아요.</p>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="h-20 w-full rounded-2xl bg-[#c2410c] text-2xl font-black text-white hover:bg-[#9a3412] disabled:opacity-70"
-        >
-          {loading ? "영양제를 고르고 있어요…" : "영양제 추천받기"}
-        </button>
-        {loading && (
-          <p role="status" className="-mt-4 text-center text-lg text-ink-soft">
-            잠시만 기다려 주세요. 1분 정도 걸릴 수 있어요.
-          </p>
-        )}
-
-        {state.status === "error" && (
-          <p
-            role="alert"
-            className="rounded-2xl border-2 border-danger/30 bg-danger-soft px-5 py-4 text-lg font-semibold leading-8 text-danger"
+          <button
+            type="submit"
+            disabled={loading}
+            className="h-20 w-full rounded-2xl bg-accent text-2xl font-black text-white shadow-card hover:bg-accent-dark disabled:opacity-70"
           >
-            {state.message}
-          </p>
-        )}
+            {loading ? "영양제를 고르고 있어요…" : "영양제 추천받기"}
+          </button>
+          {loading && (
+            <p role="status" className="-mt-4 text-center text-lg text-ink-soft">
+              잠시만 기다려 주세요. 1분 정도 걸릴 수 있어요.
+            </p>
+          )}
+
+          {state.status === "error" && (
+            <p
+              role="alert"
+              className="rounded-2xl border-2 border-danger/30 bg-danger-soft px-5 py-4 text-lg font-semibold leading-8 text-danger"
+            >
+              {state.message}
+            </p>
+          )}
+        </div>
       </form>
 
       {state.status === "done" && (
-        <div ref={resultRef} className="scroll-mt-6">
+        <div ref={resultRef} className="scroll-mt-28">
           <RecommendationList source={state.source} result={state.result} />
         </div>
       )}
@@ -194,12 +199,25 @@ export default function RecommendForm() {
   );
 }
 
+function StepBadge({ step }: { step: number }) {
+  return (
+    <span
+      aria-hidden
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-black text-brand"
+    >
+      {step}
+    </span>
+  );
+}
+
 function ChoiceGroup<T extends string>({
+  step,
   legend,
   options,
   value,
   onChange,
 }: {
+  step: number;
   legend: string;
   options: readonly T[];
   value: T | null;
@@ -207,15 +225,18 @@ function ChoiceGroup<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-xl font-black text-foreground">{legend}</legend>
+      <legend className="mb-3 flex items-center gap-3 text-xl font-black text-foreground">
+        <StepBadge step={step} />
+        {legend}
+      </legend>
       <div className="flex flex-wrap gap-3">
         {options.map((option) => (
           <label
             key={option}
-            className={`cursor-pointer rounded-full border-2 px-5 py-2 text-lg font-bold has-focus-visible:outline-3 has-focus-visible:outline-brand ${
+            className={`cursor-pointer rounded-full border-2 px-5 py-2 text-lg font-bold transition has-focus-visible:outline-3 has-focus-visible:outline-brand ${
               value === option
-                ? "border-brand bg-brand text-white"
-                : "border-line bg-white text-foreground hover:border-brand"
+                ? "border-brand bg-brand text-white shadow-card"
+                : "border-line bg-background text-foreground hover:border-brand hover:bg-white"
             }`}
           >
             <input
@@ -250,7 +271,7 @@ function RecommendationList({ source, result }: { source: "ai" | "basic"; result
       </div>
 
       {result.generalCautions.length > 0 && (
-        <div className="rounded-3xl border-2 border-caution/30 bg-caution-soft px-6 py-5">
+        <div className="rounded-3xl bg-caution-soft px-6 py-5">
           <h3 className="text-xl font-black text-caution">함께 알아두세요</h3>
           <ul className="mt-2 list-disc space-y-2 pl-6 text-lg leading-8 text-foreground">
             {result.generalCautions.map((caution) => (
@@ -264,7 +285,9 @@ function RecommendationList({ source, result }: { source: "ai" | "basic"; result
         <SupplementCard key={`${supplement.name}-${index}`} supplement={supplement} />
       ))}
 
-      <Disclaimer />
+      <div className="rounded-3xl bg-white p-6 shadow-card">
+        <Disclaimer />
+      </div>
     </div>
   );
 }

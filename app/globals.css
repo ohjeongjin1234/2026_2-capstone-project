@@ -4,34 +4,45 @@
 @custom-variant large-text (&:where([data-text-size="large"], [data-text-size="large"] *));
 
 :root {
-  --background: #f6f4ee;
-  --foreground: #1b1b1b;
+  --background: #f5f8f1;
+  --foreground: #13231a;
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui,
-    sans-serif;
+  --font-sans: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic",
+    "Noto Sans KR", system-ui, sans-serif;
 }
 
-/* 어르신도 읽기 쉽도록 대비를 높게 잡은 색상 */
+/*
+ * NutriVida 색상: 초록(Vida, 생명)과 시트러스 오렌지(Nutri, 비타민).
+ * 글자에 쓰는 색은 모두 흰 배경 대비 4.5:1 이상이라 어르신도 읽기 쉽다.
+ * accent-bright는 대비가 낮아 장식(일러스트, 강조 점)에만 쓴다.
+ */
 @theme {
-  --color-brand: #0b6e4f;
-  --color-brand-dark: #08563d;
-  --color-brand-soft: #e6f2ec;
-  --color-ink-soft: #444444;
-  --color-line: #d9d4c7;
+  --color-brand: #0e7a4c;
+  --color-brand-dark: #095c39;
+  --color-brand-soft: #e3f4ea;
+  --color-accent: #c2410c;
+  --color-accent-dark: #9a3412;
+  --color-accent-bright: #f97316;
+  --color-accent-soft: #fff0e3;
+  --color-ink-soft: #46534c;
+  --color-line: #d9e2d6;
   --color-caution: #5c3d00;
   --color-caution-soft: #fff4d6;
   --color-danger: #a4161a;
   --color-danger-soft: #fdecea;
+
+  --shadow-card: 0 1px 2px rgb(19 35 26 / 0.04), 0 12px 32px -16px rgb(19 35 26 / 0.18);
 }
 
 /* 기본 글자 18px, "글자 크게" 선택 시 21px. rem 단위라 화면 전체가 함께 커진다. */
 html {
   font-size: 112.5%;
+  scroll-behavior: smooth;
 }
 
 html[data-text-size="large"] {
@@ -49,4 +60,10 @@ body {
 :focus-visible {
   outline: 3px solid var(--color-brand);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
