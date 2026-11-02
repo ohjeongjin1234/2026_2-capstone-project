@@ -1,7 +1,4 @@
-export const SITE_NAME = "우리집 영양제 길잡이";
-
-export const SITE_DESCRIPTION =
-  "나이와 건강 고민에 맞는 영양제 추천부터 영양제 정보, 함께 먹으면 안 되는 조합까지 쉽고 크게 안내합니다.";
+export const SITE_NAME = "우리동네 약 길잡이";
 
 export type Service = {
   icon: string;
@@ -13,20 +10,19 @@ export type Service = {
 
 export const SERVICES: Service[] = [
   {
-    icon: "🎯",
-    title: "맞춤 영양제 추천",
-    description: "나이와 건강 고민에 맞춰 골라드려요",
-    href: "/#recommend",
-  },
-  {
     icon: "🔍",
-    title: "영양제 찾기",
-    description: "영양제 이름이나 고민으로 찾아보세요",
+    title: "약 이름으로 찾기",
+    description: "약 이름이나 증상으로 찾아보세요",
     href: "/search",
   },
   {
-    icon: "⚠️",
-    title: "같이 먹으면 안 되는 조합",
-    description: "영양제와 약의 궁합을 알려드려요",
+    icon: "🏥",
+    title: "주변 약국 찾기",
+    description: "가까운 약국과 문 연 시간을 알려드려요",
+  },
+  {
+    icon: "🏪",
+    title: "약국·편의점 상비약",
+    description: "처방 없이 살 수 있는 약을 알려드려요",
   },
 ];
