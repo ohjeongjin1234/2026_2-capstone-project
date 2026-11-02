@@ -1,5 +1,5 @@
 import Link from "next/link";
-import RecommendForm from "@/components/RecommendForm";
+import PrescriptionScanner from "@/components/PrescriptionScanner";
 import { SERVICES, type Service } from "@/lib/site";
 
 export default function Home() {
@@ -7,12 +7,12 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-10">
       <section className="flex flex-col gap-4">
         <h1 className="text-4xl font-black leading-snug text-foreground">
-          나에게 필요한 영양제,
+          내가 먹는 약,
           <br />
-          <span className="text-brand">쉽고 크게 골라드려요</span>
+          <span className="text-brand">쉽고 크게 알려드려요</span>
         </h1>
         <p className="text-xl leading-9 text-ink-soft">
-          나이와 건강 고민만 고르면 어떤 영양제를, 어떻게 먹으면 좋은지 알려드려요.
+          약봉투 사진 한 장이면 어떤 약인지, 어떻게 먹어야 하는지 알 수 있어요.
         </p>
       </section>
 
@@ -26,7 +26,7 @@ export default function Home() {
         </ul>
       </nav>
 
-      <RecommendForm />
+      <PrescriptionScanner />
     </main>
   );
 }
