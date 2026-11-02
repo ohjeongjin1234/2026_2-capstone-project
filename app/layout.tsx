@@ -20,6 +20,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <meta name="naver-site-verification" content="a49932589d1a66f44fc5960266f887cec16ebbfe" />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1111170610142684"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="flex min-h-full flex-col">
         <header className="border-b border-line bg-white">
