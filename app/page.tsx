@@ -66,7 +66,7 @@ export default function Home() {
       </section>
 
       <nav aria-label="서비스 메뉴" className="mx-auto w-full max-w-5xl px-4">
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SERVICES.map((service) => (
             <li key={service.title}>
               <ServiceTile service={service} />

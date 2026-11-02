@@ -195,6 +195,10 @@ export async function searchSupplements(query: string): Promise<SupplementRecord
   );
 }
 
+export async function getAllSupplements(): Promise<SupplementRecord[]> {
+  return SAMPLE_SUPPLEMENTS;
+}
+
 export const POPULAR_KEYWORDS = ["비타민D", "오메가3", "유산균", "피로", "눈 건강", "마그네슘"];
 
 const OLDER_AGE_GROUPS: RecommendInput["ageGroup"][] = ["50대", "60대 이상"];

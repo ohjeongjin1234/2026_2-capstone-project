@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import SupplementDesk from "@/components/desk/SupplementDesk";
+import { getAllSupplements } from "@/lib/supplement-db";
+
+export const metadata: Metadata = {
+  title: "영양제 책상",
+  description: "책상 위 영양제 병을 하나 골라 뚜껑을 열면, 안에 든 알약과 영양제 정보를 보여드려요.",
+};
+
+export default async function DeskPage() {
+  const supplements = await getAllSupplements();
+
+  return (
+    <main className="flex flex-col gap-8">
+      <section className="bg-gradient-to-b from-brand-soft to-background">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 pt-10 pb-4">
+          <Link href="/" className="self-start text-lg font-bold text-brand underline underline-offset-4">
+            ← 처음 화면으로
+          </Link>
+          <h1 className="text-4xl font-black tracking-tight text-foreground">영양제 책상</h1>
+          <p className="-mt-2 text-xl leading-9 text-ink-soft">
+            궁금한 영양제 병을 하나 집어 보세요. 뚜껑을 열면 어떤 알약이 들어 있고, 어떻게 먹으면 좋은지
+            알려드려요.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-5xl px-4">
+        <SupplementDesk supplements={supplements} />
+      </div>
+    </main>
+  );
+}

@@ -19,6 +19,12 @@ export const SERVICES: Service[] = [
     href: "/#recommend",
   },
   {
+    icon: "🧴",
+    title: "영양제 책상",
+    description: "병을 열어 안에 든 알약을 살펴보세요",
+    href: "/desk",
+  },
+  {
     icon: "🔍",
     title: "영양제 찾기",
     description: "영양제 이름이나 고민으로 찾아보세요",
