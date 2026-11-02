@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Disclaimer from "@/components/Disclaimer";
 import TextSizeToggle from "@/components/TextSizeToggle";
 import { getSiteUrl } from "@/lib/site-url";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
-  description:
-    "처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.",
+  description: SITE_DESCRIPTION,
 };
 
 // 저장된 글자 크기를 첫 화면이 그려지기 전에 적용한다 (새로고침 시 깜빡임 방지).
@@ -28,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
             <Link href="/" className="flex items-center gap-2 text-lg font-black text-brand sm:text-xl">
               <span aria-hidden className="hidden text-2xl sm:inline">
-                💊
+                🌿
               </span>
               {SITE_NAME}
             </Link>
