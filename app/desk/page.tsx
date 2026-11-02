@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SupplementDesk from "@/components/desk/SupplementDesk";
+import SupplementDesk3D from "@/components/desk/SupplementDesk3D";
 import { getAllSupplements } from "@/lib/supplement-db";
 
 export const metadata: Metadata = {
@@ -20,14 +20,14 @@ export default async function DeskPage() {
           </Link>
           <h1 className="text-4xl font-black tracking-tight text-foreground">영양제 책상</h1>
           <p className="-mt-2 text-xl leading-9 text-ink-soft">
-            궁금한 영양제 병을 하나 집어 보세요. 뚜껑을 열면 어떤 알약이 들어 있고, 어떻게 먹으면 좋은지
-            알려드려요.
+            내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 보면 어떤 알약인지,
+            어떻게 먹으면 좋은지 알려드려요.
           </p>
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-5xl px-4">
-        <SupplementDesk supplements={supplements} />
+        <SupplementDesk3D supplements={supplements} />
       </div>
     </main>
   );
