@@ -1,4 +1,4 @@
-import { SITE_NAME } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { getSiteUrl } from "@/lib/site-url";
 
 const SITE_URL = getSiteUrl();
@@ -8,14 +8,14 @@ export async function GET() {
     {
       title: SITE_NAME,
       link: SITE_URL,
-      description: "처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.",
+      description: SITE_DESCRIPTION,
       pubDate: new Date().toUTCString(),
       guid: `${SITE_URL}/#home`,
     },
     {
-      title: "약 이름으로 찾기",
+      title: "영양제 찾기",
       link: `${SITE_URL}/search`,
-      description: "약 이름이나 증상으로 약 정보를 빠르게 찾아볼 수 있습니다.",
+      description: "영양제 이름이나 건강 고민으로 영양제 정보를 빠르게 찾아볼 수 있습니다.",
       pubDate: new Date().toUTCString(),
       guid: `${SITE_URL}/search`,
     },
@@ -28,7 +28,7 @@ export async function GET() {
   <channel>
     <title><![CDATA[${SITE_NAME}]]></title>
     <link>${SITE_URL}</link>
-    <description><![CDATA[처방받은 약 정보부터 주변 약국, 약국·편의점에서 살 수 있는 약까지 쉽고 크게 안내합니다.]]></description>
+    <description><![CDATA[${SITE_DESCRIPTION}]]></description>
     <language>ko-kr</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <generator>Next.js</generator>

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import DrugCard from "@/components/DrugCard";
 import SearchForm from "@/components/SearchForm";
-import { POPULAR_KEYWORDS, searchDrugs } from "@/lib/drug-db";
+import SupplementCard from "@/components/SupplementCard";
+import { POPULAR_KEYWORDS, searchSupplements } from "@/lib/supplement-db";
 
 export const metadata: Metadata = {
-  title: "약 이름으로 찾기",
+  title: "영양제 찾기",
 };
 
 export default async function SearchPage(props: PageProps<"/search">) {
   const { q } = await props.searchParams;
   const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  const results = await searchDrugs(query);
+  const results = await searchSupplements(query);
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10">
@@ -20,13 +20,13 @@ export default async function SearchPage(props: PageProps<"/search">) {
       </Link>
 
       <section className="flex flex-col gap-4">
-        <h1 className="text-4xl font-black text-foreground">약 이름으로 찾기</h1>
+        <h1 className="text-4xl font-black text-foreground">영양제 찾기</h1>
         <SearchForm defaultValue={query} />
       </section>
 
       {!query && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold text-foreground">많이 찾는 약</h2>
+          <h2 className="text-xl font-bold text-foreground">많이 찾는 영양제</h2>
           <div className="flex flex-wrap gap-3">
             {POPULAR_KEYWORDS.map((keyword) => (
               <Link
@@ -49,13 +49,13 @@ export default async function SearchPage(props: PageProps<"/search">) {
 
       {query && results.length === 0 && (
         <p className="rounded-3xl border-2 border-line bg-white px-6 py-5 text-lg leading-8 text-ink-soft">
-          찾는 약이 없어요. 약 이름을 다시 확인하거나, 성분 이름(예: 아세트아미노펜)으로 찾아보세요.
+          찾는 영양제가 없어요. 성분 이름(예: 비타민D)이나 건강 고민(예: 피로, 눈 건강)으로 찾아보세요.
         </p>
       )}
 
       <div className="flex flex-col gap-6">
-        {results.map((drug) => (
-          <DrugCard key={drug.id} drug={drug} />
+        {results.map((supplement) => (
+          <SupplementCard key={supplement.id} supplement={supplement} />
         ))}
       </div>
     </main>
