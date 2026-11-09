@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
+import HeaderSearch from "@/components/HeaderSearch";
 import Logo from "@/components/Logo";
 import TextSizeToggle from "@/components/TextSizeToggle";
 import { getSiteUrl } from "@/lib/site-url";
@@ -35,19 +36,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
-            <Link href="/" aria-label={`${SITE_NAME} 처음 화면`}>
+        <header className="sticky top-0 z-20 bg-white/95 shadow-[0_1px_0_rgb(17_24_39/0.06)] backdrop-blur">
+          <div className="mx-auto flex w-full max-w-6xl items-center gap-4 px-4 py-3">
+            <Link href="/" aria-label={`${SITE_NAME} 처음 화면`} className="shrink-0">
               <Logo />
             </Link>
-            <div className="flex items-center gap-2">
-              <nav aria-label="주요 메뉴" className="hidden lg:block">
-                <ul className="flex items-center gap-1">
+            <HeaderSearch className="mx-auto hidden w-full max-w-md md:flex" />
+            <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
+              <nav aria-label="주요 메뉴" className="hidden xl:block">
+                <ul className="flex items-center">
                   {NAV_LINKS.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="rounded-full px-4 py-2 text-lg font-bold text-foreground hover:bg-brand-soft hover:text-brand"
+                        className="rounded-full px-3 py-2 text-base font-bold text-ink-soft hover:text-brand"
                       >
                         {link.title}
                       </Link>
@@ -57,6 +59,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </nav>
               <TextSizeToggle />
             </div>
+          </div>
+          <div className="px-4 pb-3 md:hidden">
+            <HeaderSearch className="w-full" />
           </div>
         </header>
 

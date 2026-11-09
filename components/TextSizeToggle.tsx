@@ -16,7 +16,7 @@ export default function TextSizeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="flex h-12 shrink-0 items-center gap-1 rounded-full border-2 border-brand bg-white px-3 font-bold sm:px-4 text-brand hover:bg-brand-soft"
+      className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-4 text-base font-bold text-brand hover:bg-brand hover:text-white"
     >
       <span aria-hidden className="text-xl font-black">
         가

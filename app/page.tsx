@@ -1,127 +1,155 @@
 import Link from "next/link";
-import HeroArt from "@/components/HeroArt";
+import HeroBanner from "@/components/HeroBanner";
 import RecommendForm from "@/components/RecommendForm";
-import { SERVICES, type Service } from "@/lib/site";
 
 const TRUST_POINTS = [
-  { title: "식약처 기능성 기준", description: "인정된 기능성 수준의 정보만 알려드려요" },
-  { title: "먹는 약까지 고려", description: "함께 먹으면 안 되는 조합을 걸러드려요" },
-  { title: "개인정보 저장 안 함", description: "입력한 내용은 추천에만 쓰고 바로 지워요" },
+  "식약처 기능성 기준",
+  "먹는 약까지 고려",
+  "개인정보 저장 안 함",
 ];
 
 export default function Home() {
   return (
-    <main className="flex flex-col gap-16">
-      <section className="relative overflow-hidden bg-gradient-to-b from-brand-soft to-background">
-        <div className="mx-auto grid w-full max-w-5xl items-center gap-8 px-4 pt-12 pb-16 md:grid-cols-[1.2fr_1fr] md:pt-16">
-          <div className="flex flex-col gap-6">
-            <span className="self-start rounded-full bg-white px-4 py-1.5 text-base font-bold text-brand shadow-card">
-              <span aria-hidden className="mr-1 inline-block size-2 rounded-full bg-accent-bright align-middle" />
-              AI 맞춤 영양제 추천
-            </span>
-            <h1 className="text-4xl leading-tight font-black tracking-tight text-foreground sm:text-5xl sm:leading-tight">
-              나에게 꼭 맞는 영양제,
-              <br />
-              <span className="text-brand">NutriVida</span>가 골라드려요
-            </h1>
-            <p className="text-xl leading-9 text-ink-soft">
-              나이와 건강 고민만 고르면 어떤 영양제를, 언제, 어떻게 먹으면 좋은지 쉽고 크게 알려드려요.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="#recommend"
-                className="flex h-16 items-center justify-center rounded-2xl bg-accent px-8 text-xl font-black text-white shadow-card hover:bg-accent-dark"
+    <main className="flex flex-col">
+      <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:pt-8">
+        <HeroBanner />
+      </div>
+
+      <section aria-labelledby="home-headline" className="mx-auto w-full max-w-6xl px-4 pt-20 pb-6 sm:pt-28">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="text-base font-semibold text-ink-soft/80 sm:text-lg">어르신도 쉽게 쓰는 맞춤 영양제 도우미</p>
+          <h1
+            id="home-headline"
+            className="text-3xl leading-snug font-bold tracking-tight text-foreground sm:text-[2.6rem] sm:leading-snug"
+          >
+            추천, 성분 정보, 복용 궁합까지
+            <br />
+            <strong className="font-black">NutriVida 하나로 맞춤 관리하세요</strong>
+          </h1>
+          <ul className="mt-2 flex flex-wrap justify-center gap-2">
+            {TRUST_POINTS.map((point) => (
+              <li
+                key={point}
+                className="flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand"
               >
-                내 영양제 찾기 →
-              </Link>
-              <Link
-                href="/search"
-                className="flex h-16 items-center justify-center rounded-2xl border-2 border-brand bg-white px-8 text-xl font-bold text-brand hover:bg-brand-soft"
-              >
-                영양제 검색하기
-              </Link>
-            </div>
-          </div>
-          <HeroArt className="mx-auto hidden w-full max-w-sm md:block" />
+                <span aria-hidden>✓</span>
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
 
-      <section aria-label="NutriVida의 약속" className="relative mx-auto -mt-20 w-full max-w-5xl px-4">
-        <ul className="grid gap-4 rounded-3xl bg-white p-6 shadow-card sm:grid-cols-3">
-          {TRUST_POINTS.map((point) => (
-            <li key={point.title} className="flex gap-3">
-              <span
-                aria-hidden
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-black text-white"
-              >
-                ✓
-              </span>
-              <span className="flex flex-col">
-                <strong className="text-lg font-black text-foreground">{point.title}</strong>
-                <span className="text-base leading-7 text-ink-soft">{point.description}</span>
-              </span>
-            </li>
-          ))}
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1.35fr]">
+          <li>
+            <PreviewCard href="/#recommend" label="맞춤 추천" value="고민 3가지" sub="나이·성별에 맞춰">
+              <div className="flex gap-2">
+                {[
+                  ["😴", "피로"],
+                  ["🦴", "뼈 건강"],
+                  ["👀", "눈 건강"],
+                ].map(([icon, text]) => (
+                  <span
+                    key={text}
+                    className="flex flex-1 flex-col items-center gap-1 rounded-2xl bg-surface py-3 text-sm font-bold text-ink-soft"
+                  >
+                    <span aria-hidden className="text-2xl">
+                      {icon}
+                    </span>
+                    {text}
+                  </span>
+                ))}
+              </div>
+            </PreviewCard>
+          </li>
+          <li>
+            <PreviewCard href="/desk" label="영양제 책상" value="3D" sub="병을 열어 확인">
+              <div aria-hidden className="flex h-[4.6rem] items-end justify-center gap-2">
+                <span className="h-12 w-8 rounded-t-lg rounded-b-md bg-brand" />
+                <span className="h-16 w-9 rounded-t-lg rounded-b-md bg-accent-bright" />
+                <span className="h-10 w-8 rounded-t-lg rounded-b-md bg-[#facc15]" />
+              </div>
+            </PreviewCard>
+          </li>
+          <li>
+            <PreviewCard href="/search" label="영양제 찾기" value="이름·성분" sub="고민으로도 검색">
+              <div className="flex h-[4.6rem] items-center">
+                <span className="flex w-full items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm text-ink-soft">
+                  <span aria-hidden>🔍</span>
+                  비타민D
+                </span>
+              </div>
+            </PreviewCard>
+          </li>
+          <li>
+            <PreviewCard label="복용 궁합" value="안전 체크" sub="곧 만나요" comingSoon>
+              <div className="flex flex-col gap-2 text-sm font-bold">
+                <span className="flex items-center justify-between rounded-xl bg-brand-soft px-3 py-2 text-brand">
+                  칼슘 + 비타민D <span>좋아요</span>
+                </span>
+                <span className="flex items-center justify-between rounded-xl bg-danger-soft px-3 py-2 text-danger">
+                  철분 + 칼슘 <span>시간 나눠요</span>
+                </span>
+              </div>
+            </PreviewCard>
+          </li>
         </ul>
       </section>
 
-      <nav aria-label="서비스 메뉴" className="mx-auto w-full max-w-5xl px-4">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICES.map((service) => (
-            <li key={service.title}>
-              <ServiceTile service={service} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <div className="mx-auto w-full max-w-3xl px-4">
+      <div className="mx-auto w-full max-w-3xl px-4 pt-16">
         <RecommendForm />
       </div>
     </main>
   );
 }
 
-function ServiceTile({ service }: { service: Service }) {
-  const comingSoon = !service.href;
+function PreviewCard({
+  href,
+  label,
+  value,
+  sub,
+  comingSoon,
+  children,
+}: {
+  href?: string;
+  label: string;
+  value: string;
+  sub: string;
+  comingSoon?: boolean;
+  children: React.ReactNode;
+}) {
   const body = (
     <>
-      <span
-        aria-hidden
-        className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-3xl ${
-          comingSoon ? "bg-line/60" : "bg-brand-soft"
-        }`}
-      >
-        {service.icon}
-      </span>
-      <span className="flex flex-col items-start">
-        {comingSoon && (
-          <span className="mb-1 rounded-full bg-line px-3 py-0.5 text-sm font-bold text-ink-soft">
-            준비 중
+      <span className="flex items-center justify-between text-sm font-semibold text-ink-soft">
+        {label}
+        {comingSoon ? (
+          <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold">준비 중</span>
+        ) : (
+          <span aria-hidden className="text-ink-soft/50 transition group-hover:translate-x-0.5 group-hover:text-brand">
+            →
           </span>
         )}
-        <span className="text-xl font-black">{service.title}</span>
-        <span className="text-base leading-7 text-ink-soft">{service.description}</span>
       </span>
+      <span className="flex items-baseline gap-2">
+        <strong className="text-xl font-black text-foreground">{value}</strong>
+        <span className="text-sm text-ink-soft/80">| {sub}</span>
+      </span>
+      <div className="mt-auto pt-3">{children}</div>
     </>
   );
 
-  if (!service.href) {
+  const className =
+    "group flex h-full flex-col gap-1 rounded-3xl bg-white p-5 shadow-soft ring-1 ring-line/60 transition";
+
+  if (!href) {
     return (
-      <div
-        aria-disabled
-        className="flex h-full items-center gap-4 rounded-3xl border-2 border-dashed border-line bg-white/60 p-5 text-foreground/60 sm:flex-col sm:items-start sm:gap-3"
-      >
+      <div aria-disabled className={`${className} opacity-80`}>
         {body}
       </div>
     );
   }
 
   return (
-    <Link
-      href={service.href}
-      className="group flex h-full items-center gap-4 rounded-3xl border-2 border-transparent bg-white p-5 text-foreground shadow-card transition hover:-translate-y-0.5 hover:border-brand sm:flex-col sm:items-start sm:gap-3"
-    >
+    <Link href={href} className={`${className} hover:-translate-y-1 hover:ring-brand/40`}>
       {body}
     </Link>
   );

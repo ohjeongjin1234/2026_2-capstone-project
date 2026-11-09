@@ -4,7 +4,7 @@
 @custom-variant large-text (&:where([data-text-size="large"], [data-text-size="large"] *));
 
 :root {
-  --background: #f5f8f1;
+  --background: #f4f6f8;
   --foreground: #13231a;
   color-scheme: light;
 }
@@ -30,13 +30,15 @@
   --color-accent-bright: #f97316;
   --color-accent-soft: #fff0e3;
   --color-ink-soft: #46534c;
-  --color-line: #d9e2d6;
+  --color-line: #e3e7ec;
+  --color-surface: #f4f6f8;
   --color-caution: #5c3d00;
   --color-caution-soft: #fff4d6;
   --color-danger: #a4161a;
   --color-danger-soft: #fdecea;
 
   --shadow-card: 0 1px 2px rgb(19 35 26 / 0.04), 0 12px 32px -16px rgb(19 35 26 / 0.18);
+  --shadow-soft: 0 2px 6px rgb(17 24 39 / 0.04), 0 10px 30px -12px rgb(17 24 39 / 0.12);
 }
 
 /* 기본 글자 18px, "글자 크게" 선택 시 21px. rem 단위라 화면 전체가 함께 커진다. */
@@ -50,7 +52,7 @@ html[data-text-size="large"] {
 }
 
 body {
-  background: var(--background);
+  background: #ffffff;
   color: var(--foreground);
   font-family: var(--font-sans);
   line-height: 1.7;
@@ -70,7 +72,20 @@ body {
   }
 }
 
+/* 홈 배너가 바뀔 때 살짝 떠오르며 나타난다 */
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+  }
   html {
     scroll-behavior: auto;
   }
