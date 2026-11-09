@@ -56,7 +56,7 @@ export default function Home() {
           <div className="relative mx-auto -mt-16 flex max-w-md flex-col gap-3 px-5 pb-8 sm:-mt-20 sm:pb-10">
             <Link
               href="/recommend"
-              className="flex h-14 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-brand-bright to-brand text-lg font-bold text-white shadow-[0_8px_20px_-8px_rgb(14_122_76/0.6)] hover:brightness-110"
+              className="flex h-14 items-center justify-center gap-1 rounded-full bg-brand text-lg font-bold text-white hover:bg-brand-dark"
             >
               나에게 딱 맞는 영양제 찾기 <span aria-hidden>›</span>
             </Link>
@@ -70,132 +70,137 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 서비스 미리보기 카드 */}
-      <section aria-labelledby="services-headline" className="mx-auto w-full max-w-6xl px-5 pt-20 sm:px-4 sm:pt-28">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <p className="text-base font-medium text-ink-soft/70">어르신도 쉽게 쓰는 맞춤 영양제 도우미</p>
-          <h2
-            id="services-headline"
-            className="text-[1.45rem] leading-snug font-medium tracking-tight sm:text-[2rem] sm:leading-snug"
-          >
-            추천, 성분, 복용 궁합까지
-            <br />
-            <strong className="font-bold">뉴트리비다 하나로 맞춤 관리하세요</strong>
-          </h2>
-        </div>
-
-        <ul className="no-scrollbar -mx-5 mt-10 flex snap-x gap-3 overflow-x-auto px-5 pt-2 pb-8 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-[1.45fr_0.9fr_0.9fr_1.5fr] lg:overflow-visible">
-          <PreviewCard href="/recommend" label="AI 맞춤 추천" value="2분 설문" sub="생활 습관까지" className="w-72">
-            <span className="grid grid-cols-4 gap-1.5">
-              {["피로", "뼈", "눈"].map((text) => (
-                <span key={text} className="flex h-11 items-center justify-center rounded-xl bg-surface text-[0.8rem] font-medium text-ink-soft">
-                  {text}
-                </span>
-              ))}
-              <span className="flex h-11 items-center justify-center rounded-xl bg-mint text-base font-semibold text-brand">
-                +
-              </span>
-            </span>
-          </PreviewCard>
-
-          <PreviewCard href="/desk" label="영양제 책상" value="3D" className="w-44">
-            <span aria-hidden className="flex h-[4.2rem] items-end justify-center gap-2">
-              <span className="h-11 w-7 rounded-t-lg rounded-b-md bg-brand-bright" />
-              <span className="h-[3.6rem] w-8 rounded-t-lg rounded-b-md bg-accent-bright" />
-              <span className="h-9 w-7 rounded-t-lg rounded-b-md bg-[#facc15]" />
-            </span>
-            <span className="mt-2 block text-[0.65rem] text-ink-soft/70">병을 열어 알약 확인</span>
-          </PreviewCard>
-
-          <PreviewCard href="/search" label="영양제 찾기" value="이름·성분" className="w-44">
-            <span className="flex items-end justify-between">
-              <span className="text-[0.8rem] leading-tight">
-                <strong className="font-bold text-brand">고민</strong>
-                <span className="text-ink-soft/80">으로도</span>
+      {/* 추천 과정: 실제 설문·결과 화면 조각으로 보여주는 3단계 */}
+      <section aria-labelledby="how-headline" className="mt-20 bg-mint sm:mt-28">
+        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-4 sm:py-20">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex max-w-xl flex-col gap-3">
+              <h2 id="how-headline" className="text-[1.6rem] leading-snug font-bold tracking-tight sm:text-[2.1rem]">
+                질문 몇 개로,
                 <br />
-                <span className="text-ink-soft/80">찾아요</span>
-              </span>
-            </span>
-          </PreviewCard>
+                고른 이유까지 알려드려요
+              </h2>
+              <p className="text-base leading-7 text-ink-soft">
+                식습관과 생활 습관, 드시는 약을 함께 보고 AI가 영양제를 골라요. 왜 필요한지와 언제 먹으면 좋은지도
+                같이 알려드려요.
+              </p>
+            </div>
+            <Link
+              href="/recommend"
+              className="flex h-12 shrink-0 items-center justify-center self-start rounded-full bg-brand px-6 text-base font-semibold text-white hover:bg-brand-dark sm:self-auto"
+            >
+              2분 설문 시작하기
+            </Link>
+          </div>
 
-          <PreviewCard label="복용 궁합" value="안전 체크" sub="예시 화면" comingSoon className="w-80">
-            <span className="flex flex-col gap-1.5 text-[0.8rem] font-bold">
-              <span className="flex items-center justify-between rounded-xl bg-mint px-3 py-2 text-brand">
-                칼슘 + 비타민D <span>함께 좋아요</span>
-              </span>
-              <span className="flex items-center justify-between rounded-xl bg-danger-soft px-3 py-2 text-danger">
-                철분 + 칼슘 <span>시간 나눠요</span>
-              </span>
-            </span>
-          </PreviewCard>
-        </ul>
+          <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+            <Step number={1} title="질문에 답해요" description="건강 고민, 식사, 햇빛, 운동처럼 몇 가지만 골라주세요.">
+              <p className="text-[0.95rem] font-semibold">하루에 햇빛을 얼마나 쬐시나요?</p>
+              <div className="mt-3 flex flex-col gap-1.5 text-[0.85rem]">
+                <FakeOption>하루 30분 이상</FakeOption>
+                <FakeOption>하루 10~30분</FakeOption>
+                <FakeOption selected>거의 안 쬐어요</FakeOption>
+              </div>
+            </Step>
+
+            <Step number={2} title="드시는 약과 맞춰봐요" description="이미 드시는 영양제와 겹치거나, 드시는 약과 맞지 않는 성분은 빼요.">
+              <dl className="flex flex-col divide-y divide-line text-[0.85rem]">
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-ink-soft">드시는 약</dt>
+                  <dd className="font-semibold">혈액을 묽게 하는 약</dd>
+                </div>
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-ink-soft">이미 드시는 영양제</dt>
+                  <dd className="font-semibold">종합비타민</dd>
+                </div>
+                <div className="flex items-center justify-between py-2.5">
+                  <dt className="text-ink-soft">추천에서 빼요</dt>
+                  <dd className="font-semibold text-danger">오메가3, 비타민B군</dd>
+                </div>
+              </dl>
+            </Step>
+
+            <Step number={3} title="이유와 함께 받아요" description="추천마다 고른 이유, 하루 섭취량, 먹는 때를 정리해 드려요.">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-7 items-center justify-center rounded-full bg-brand-bright text-sm font-bold text-white">
+                  1
+                </span>
+                <span className="text-[1.05rem] font-bold">비타민D</span>
+                <span className="rounded-full bg-mint px-2 py-0.5 text-[0.7rem] font-semibold text-brand">먼저 챙겨보세요</span>
+              </div>
+              <p className="mt-3 text-[0.85rem] leading-6 text-ink-soft">
+                햇빛을 거의 쬐지 않으면 몸에서 비타민D를 만들기 어려워요. 기름에 녹는 비타민이라 식사 직후에 드세요.
+              </p>
+            </Step>
+          </ol>
+        </div>
       </section>
 
-      {/* 약속 */}
-      <section aria-labelledby="promise-headline" className="mx-auto w-full max-w-6xl px-5 pt-16 sm:px-4">
-        <h2 id="promise-headline" className="text-[1.45rem] font-bold tracking-tight sm:text-[1.8rem]">
-          뉴트리비다의 약속
-        </h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-3">
-          {PROMISES.map((promise) => (
-            <li key={promise.title} className="flex flex-col gap-1 rounded-2xl bg-surface px-6 py-5">
-              <span className="flex flex-col gap-1">
-                <strong className="text-base font-semibold">{promise.title}</strong>
-                <span className="text-[0.85rem] leading-6 text-ink-soft">{promise.description}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+      {/* 약속: 카드 대신 가는 줄로 나눈 목록 */}
+      <section aria-labelledby="promise-headline" className="mx-auto w-full max-w-6xl px-5 pt-20 sm:px-4 sm:pt-24">
+        <div className="grid gap-8 md:grid-cols-[1fr_2fr]">
+          <h2 id="promise-headline" className="text-[1.6rem] leading-snug font-bold tracking-tight sm:text-[2.1rem]">
+            안심하고
+            <br />
+            쓰실 수 있게
+          </h2>
+          <dl className="border-t border-foreground/80">
+            {PROMISES.map((promise) => (
+              <div
+                key={promise.title}
+                className="grid gap-1 border-b border-line py-5 sm:grid-cols-[13rem_1fr] sm:items-baseline sm:gap-6"
+              >
+                <dt className="text-[1.05rem] font-semibold">{promise.title}</dt>
+                <dd className="text-[0.95rem] leading-7 text-ink-soft">{promise.description}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     </main>
   );
 }
 
-function PreviewCard({
-  href,
-  label,
-  value,
-  sub,
-  comingSoon,
-  className = "",
+function Step({
+  number,
+  title,
+  description,
   children,
 }: {
-  href?: string;
-  label: string;
-  value: string;
-  sub?: string;
-  comingSoon?: boolean;
-  className?: string;
+  number: number;
+  title: string;
+  description: string;
   children: React.ReactNode;
 }) {
-  const body = (
-    <>
-      <span className="flex items-center justify-between text-[0.72rem] text-ink-soft/80">
-        {label}
-        {comingSoon && <span className="rounded-full bg-surface px-2 py-0.5 text-[0.65rem] font-bold">준비 중</span>}
-      </span>
-      <span className="mt-0.5 mb-4 flex items-baseline gap-1.5">
-        <strong className="text-lg font-bold text-foreground">{value}</strong>
-        {sub && <span className="text-[0.8rem] text-ink-soft/70">| {sub}</span>}
-      </span>
-      <span className="mt-auto block">{children}</span>
-    </>
-  );
-
-  const base =
-    "flex h-full flex-col rounded-[1.25rem] bg-white p-5 shadow-[0_4px_24px_-6px_rgb(17_24_39/0.12)] transition";
-
   return (
-    <li className={`shrink-0 snap-start lg:w-auto ${className}`}>
-      {href ? (
-        <Link href={href} className={`${base} hover:-translate-y-1 hover:shadow-[0_10px_30px_-8px_rgb(17_24_39/0.2)]`}>
-          {body}
-        </Link>
-      ) : (
-        <div aria-disabled className={base}>
-          {body}
-        </div>
-      )}
+    <li className="group flex flex-col">
+      {/* 단계 번호와 다음 단계로 이어지는 선 */}
+      <div className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-brand text-base font-bold text-brand tabular-nums">
+          {number}
+        </span>
+        <span aria-hidden className="h-px flex-1 bg-brand/25 md:group-last:hidden" />
+      </div>
+      <h3 className="mt-4 text-lg font-bold">{title}</h3>
+      <p className="mt-1 text-[0.95rem] leading-7 text-ink-soft">{description}</p>
+      <div aria-hidden className="mt-5 rounded-2xl border border-brand/10 bg-white p-5">
+        {children}
+      </div>
     </li>
+  );
+}
+
+function FakeOption({ selected, children }: { selected?: boolean; children: React.ReactNode }) {
+  return (
+    <span
+      className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${
+        selected ? "border-brand-bright bg-mint font-semibold text-brand" : "border-line text-foreground"
+      }`}
+    >
+      {children}
+      <span
+        className={`size-4 rounded-full border ${selected ? "border-[5px] border-brand-bright" : "border-line"}`}
+      />
+    </span>
   );
 }
