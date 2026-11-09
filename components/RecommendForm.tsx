@@ -90,12 +90,14 @@ export default function RecommendForm() {
     <section id="recommend" className="flex scroll-mt-28 flex-col gap-8">
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-8 overflow-hidden rounded-[2rem] bg-white shadow-card"
+        className="flex flex-col gap-8 overflow-hidden rounded-[1.75rem] bg-white shadow-[0_4px_24px_-6px_rgb(17_24_39/0.12)]"
       >
-        <div className="bg-brand px-6 py-7 text-white sm:px-8">
-          <p className="text-base font-bold text-white/80">1분이면 끝나요</p>
-          <h2 className="mt-1 text-3xl font-black">나에게 맞는 영양제 찾기</h2>
-          <p className="mt-2 text-lg leading-8 text-white/90">
+        <div className="px-6 pt-9 text-center sm:px-8">
+          <p className="text-base font-medium text-ink-soft/70">1분이면 끝나요</p>
+          <h2 className="mt-1 text-[1.7rem] font-bold tracking-tight text-foreground">
+            나에게 맞는 <span className="text-brand-bright">영양제 찾기</span>
+          </h2>
+          <p className="mt-2 text-base leading-7 text-ink-soft">
             몇 가지만 골라주시면 고려해 볼 만한 영양제를 알려드려요.
           </p>
         </div>
