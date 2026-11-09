@@ -22,16 +22,62 @@ export const SEXES = ["여성", "남성"] as const;
 
 export const MAX_CONCERNS = 3;
 
+// 생활 습관 설문 선택지. 문구 그대로 AI에게 전달되므로 사람이 읽기 쉬운 말로 쓴다.
+export const MEAL_PATTERNS = ["규칙적으로 먹어요", "가끔 거르는 편이에요", "자주 거르거나 불규칙해요"] as const;
+export const DIET_GAPS = [
+  "채소·과일을 적게 먹어요",
+  "생선을 거의 안 먹어요",
+  "고기를 거의 안 먹어요",
+  "우유·유제품을 거의 안 먹어요",
+] as const;
+export const SUNLIGHT_LEVELS = ["하루 30분 이상", "하루 10~30분", "거의 안 쬐어요"] as const;
+export const EXERCISE_LEVELS = ["주 3회 이상", "주 1~2회", "거의 안 해요"] as const;
+export const HABITS = [
+  "술을 자주 마셔요",
+  "담배를 피워요",
+  "커피를 하루 3잔 이상 마셔요",
+  "스트레스를 많이 받아요",
+  "화면을 오래 봐요",
+] as const;
+export const MEDICATION_TYPES = [
+  "혈압약",
+  "당뇨약",
+  "혈액을 묽게 하는 약 (와파린, 아스피린 등)",
+  "갑상선약",
+  "위장약 (위산 억제제)",
+  "콜레스테롤약",
+] as const;
+export const CURRENT_SUPPLEMENTS = [
+  "종합비타민",
+  "비타민D",
+  "오메가3",
+  "유산균",
+  "칼슘·마그네슘",
+  "비타민C",
+] as const;
+export const PILL_LIMITS = ["하루 1~2알", "하루 3~4알", "상관없어요"] as const;
+
 // 추천 요청 입력. 라우트 핸들러에서 요청 본문을 검증할 때 쓴다.
+// 생활 습관 항목은 기본값이 있어서 빠져 있어도 요청이 실패하지 않는다.
 export const RecommendInputSchema = z.object({
   ageGroup: z.enum(AGE_GROUPS),
   sex: z.enum(SEXES),
+  pregnant: z.boolean().default(false),
   concerns: z.array(z.enum(CONCERN_IDS)).min(1).max(MAX_CONCERNS),
-  pregnant: z.boolean(),
-  medications: z.string().trim().max(300),
+  meals: z.enum(MEAL_PATTERNS).optional(),
+  dietGaps: z.array(z.enum(DIET_GAPS)).default([]),
+  sunlight: z.enum(SUNLIGHT_LEVELS).optional(),
+  exercise: z.enum(EXERCISE_LEVELS).optional(),
+  habits: z.array(z.enum(HABITS)).default([]),
+  medicationTypes: z.array(z.enum(MEDICATION_TYPES)).default([]),
+  medications: z.string().trim().max(300).default(""),
+  currentSupplements: z.array(z.enum(CURRENT_SUPPLEMENTS)).default([]),
+  pillLimit: z.enum(PILL_LIMITS).optional(),
 });
 
 export type RecommendInput = z.infer<typeof RecommendInputSchema>;
+// 브라우저가 보내는 요청 본문. 기본값이 있는 항목은 빠져도 된다.
+export type RecommendRequest = z.input<typeof RecommendInputSchema>;
 
 // Claude 구조화 출력(structured outputs)과 화면 표시에 함께 쓰는 스키마.
 // .describe() 문구는 모델이 각 필드를 어떻게 채울지 알려주는 지시문 역할을 한다.
@@ -57,6 +103,9 @@ export const RecommendationResultSchema = z.object({
   generalCautions: z
     .array(z.string())
     .describe("복용 중인 약과의 상호작용, 임신, 추천한 영양제끼리 함께 먹을 때의 주의사항"),
+  lifestyleTips: z
+    .array(z.string())
+    .describe("설문에 답한 생활 습관(식사, 햇빛, 운동, 음주 등)을 바탕으로 영양제 말고 생활에서 바꿔볼 점 2~4개, 쉬운 말로 짧게"),
 });
 
 export type SupplementInfo = z.infer<typeof SupplementInfoSchema>;

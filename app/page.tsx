@@ -1,10 +1,9 @@
 import Link from "next/link";
 import HeroScene from "@/components/HeroScene";
-import RecommendForm from "@/components/RecommendForm";
 
 const PROMOS = [
   { eyebrow: "병을 열어 알약까지", title: "3D 영양제 책상\n구경해보세요", href: "/desk" },
-  { eyebrow: "1분이면 끝나요", title: "무료 맞춤 추천\n바로 받기", href: "/#recommend" },
+  { eyebrow: "질문에 답하면 AI가", title: "나만의 영양제\n추천받기", href: "/recommend" },
 ];
 
 const PROMISES = [
@@ -56,7 +55,7 @@ export default function Home() {
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#eceeef] to-transparent" />
           <div className="relative mx-auto -mt-16 flex max-w-md flex-col gap-3 px-5 pb-8 sm:-mt-20 sm:pb-10">
             <Link
-              href="/#recommend"
+              href="/recommend"
               className="flex h-14 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-brand-bright to-brand text-lg font-bold text-white shadow-[0_8px_20px_-8px_rgb(14_122_76/0.6)] hover:brightness-110"
             >
               나에게 딱 맞는 영양제 찾기 <span aria-hidden>›</span>
@@ -86,7 +85,7 @@ export default function Home() {
         </div>
 
         <ul className="no-scrollbar -mx-5 mt-10 flex snap-x gap-3 overflow-x-auto px-5 pt-2 pb-8 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-[1.45fr_0.9fr_0.9fr_1.5fr] lg:overflow-visible">
-          <PreviewCard href="/#recommend" label="맞춤 추천" value="고민 3개" sub="나이·성별 반영" className="w-72">
+          <PreviewCard href="/recommend" label="AI 맞춤 추천" value="2분 설문" sub="생활 습관까지" className="w-72">
             <span className="grid grid-cols-4 gap-1.5">
               {["피로", "뼈", "눈"].map((text) => (
                 <span key={text} className="flex h-11 items-center justify-center rounded-xl bg-surface text-[0.8rem] font-medium text-ink-soft">
@@ -148,10 +147,6 @@ export default function Home() {
           ))}
         </ul>
       </section>
-
-      <div className="mx-auto w-full max-w-3xl px-4 pt-20">
-        <RecommendForm />
-      </div>
     </main>
   );
 }

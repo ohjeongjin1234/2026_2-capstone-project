@@ -34,7 +34,7 @@ export default function SiteHeader() {
         <HeaderSearch className="mx-auto hidden w-full max-w-sm md:flex" />
 
         <Link
-          href="/#recommend"
+          href="/recommend"
           className="ml-auto hidden shrink-0 text-base font-bold text-brand hover:underline sm:block md:ml-0"
         >
           무료 추천받기

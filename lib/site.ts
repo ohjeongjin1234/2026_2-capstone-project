@@ -15,8 +15,8 @@ export const SERVICES: Service[] = [
   {
     icon: "🎯",
     title: "맞춤 영양제 추천",
-    description: "나이와 건강 고민에 맞춰 골라드려요",
-    href: "/#recommend",
+    description: "몇 가지 질문에 답하면 AI가 골라드려요",
+    href: "/recommend",
   },
   {
     icon: "🧴",

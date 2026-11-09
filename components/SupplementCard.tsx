@@ -2,6 +2,8 @@ import type { Recommendation, SupplementInfo } from "@/lib/schema";
 
 type SupplementCardProps = {
   supplement: SupplementInfo & Partial<Pick<Recommendation, "reason" | "priority">>;
+  // 추천 결과에서 몇 번째 추천인지. 검색·책상 화면에서는 없다.
+  rank?: number;
 };
 
 const PRIORITY_LABEL = {
@@ -9,80 +11,85 @@ const PRIORITY_LABEL = {
   medium: "필요하면 더해보세요",
 } as const;
 
-export default function SupplementCard({ supplement }: SupplementCardProps) {
+export default function SupplementCard({ supplement, rank }: SupplementCardProps) {
   return (
-    <article className="relative flex flex-col gap-6 overflow-hidden rounded-[2rem] bg-white p-6 shadow-card sm:p-8">
-      <span
-        aria-hidden
-        className={`absolute inset-x-0 top-0 h-1.5 ${
-          supplement.priority === "medium" ? "bg-line" : "bg-gradient-to-r from-brand to-accent-bright"
-        }`}
-      />
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap gap-2">
-          {supplement.priority && (
-            <span
-              className={`rounded-full px-3 py-1 text-base font-bold ${
-                supplement.priority === "high" ? "bg-accent text-white" : "bg-line text-foreground"
-              }`}
-            >
-              {PRIORITY_LABEL[supplement.priority]}
-            </span>
-          )}
-          {supplement.category && (
-            <span className="rounded-full bg-brand-soft px-3 py-1 text-base font-bold text-brand">
-              {supplement.category}
-            </span>
-          )}
+    <article className="flex flex-col gap-5 rounded-3xl border border-line/80 bg-white p-6 sm:p-7">
+      <header className="flex items-start gap-4">
+        {rank !== undefined && (
+          <span
+            aria-label={`${rank}번째 추천`}
+            className={`flex size-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums ${
+              supplement.priority === "medium" ? "bg-surface text-ink-soft" : "bg-brand-bright text-white"
+            }`}
+          >
+            {rank}
+          </span>
+        )}
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
+            {supplement.priority && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold ${
+                  supplement.priority === "high" ? "bg-mint text-brand" : "bg-surface text-ink-soft"
+                }`}
+              >
+                {PRIORITY_LABEL[supplement.priority]}
+              </span>
+            )}
+            {supplement.category && (
+              <span className="rounded-full bg-surface px-2.5 py-0.5 text-[0.8rem] font-medium text-ink-soft">
+                {supplement.category}
+              </span>
+            )}
+          </div>
+          <h3 className="text-[1.4rem] font-bold tracking-tight text-foreground">{supplement.name}</h3>
         </div>
-        <h3 className="text-2xl font-bold text-foreground">{supplement.name}</h3>
       </header>
 
       {supplement.reason && (
-        <p className="rounded-2xl border-l-4 border-brand bg-brand-soft px-5 py-4 text-lg font-semibold leading-8 text-brand-dark">
-          💡 {supplement.reason}
+        <p className="rounded-2xl bg-mint px-5 py-4 text-base leading-7 font-medium text-brand-dark">
+          {supplement.reason}
         </p>
       )}
 
-      <InfoList icon="✅" title="이런 데 도움이 돼요" items={supplement.effects} />
+      {supplement.effects.length > 0 && (
+        <section>
+          <h4 className="text-base font-semibold text-foreground">이런 데 도움이 돼요</h4>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {supplement.effects.map((item) => (
+              <li key={item} className="flex gap-2.5 text-base leading-7 text-ink-soft">
+                <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-brand-bright" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="rounded-2xl bg-background px-5 py-4">
-          <h4 className="text-lg font-bold text-foreground">📏 하루 섭취량</h4>
-          <p className="mt-1 text-lg leading-8 text-foreground">{supplement.dailyIntake}</p>
-        </section>
-        <section className="rounded-2xl bg-background px-5 py-4">
-          <h4 className="text-lg font-bold text-foreground">💧 이렇게 드세요</h4>
-          <p className="mt-1 text-lg leading-8 text-foreground">{supplement.howToTake}</p>
-        </section>
-      </div>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-surface px-5 py-4">
+          <dt className="text-sm font-medium text-ink-soft">하루 섭취량</dt>
+          <dd className="mt-1 text-base leading-7 text-foreground">{supplement.dailyIntake}</dd>
+        </div>
+        <div className="rounded-2xl bg-surface px-5 py-4">
+          <dt className="text-sm font-medium text-ink-soft">이렇게 드세요</dt>
+          <dd className="mt-1 text-base leading-7 text-foreground">{supplement.howToTake}</dd>
+        </div>
+      </dl>
 
       {supplement.cautions.length > 0 && (
         <section className="rounded-2xl bg-danger-soft px-5 py-4">
-          <h4 className="text-xl font-bold text-danger">❗ 꼭 확인하세요</h4>
-          <ul className="mt-2 list-disc space-y-2 pl-6 text-lg leading-8 text-foreground">
+          <h4 className="text-base font-semibold text-danger">꼭 확인하세요</h4>
+          <ul className="mt-2 flex flex-col gap-1.5">
             {supplement.cautions.map((item) => (
-              <li key={item}>{item}</li>
+              <li key={item} className="flex gap-2.5 text-base leading-7 text-foreground">
+                <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-danger" />
+                {item}
+              </li>
             ))}
           </ul>
         </section>
       )}
     </article>
-  );
-}
-
-function InfoList({ icon, title, items }: { icon: string; title: string; items: string[] }) {
-  if (items.length === 0) return null;
-  return (
-    <section>
-      <h4 className="text-xl font-bold text-foreground">
-        {icon} {title}
-      </h4>
-      <ul className="mt-2 list-disc space-y-2 pl-6 text-lg leading-8 text-foreground">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </section>
   );
 }
