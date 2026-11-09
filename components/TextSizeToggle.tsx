@@ -18,7 +18,7 @@ export default function TextSizeToggle() {
       onClick={toggle}
       className="flex h-11 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-4 text-base font-bold text-brand hover:bg-brand hover:text-white"
     >
-      <span aria-hidden className="text-xl font-black">
+      <span aria-hidden className="text-xl font-bold">
         가
       </span>
       <span className="large-text:hidden">글자 크게</span>

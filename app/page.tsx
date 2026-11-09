@@ -3,14 +3,14 @@ import HeroScene from "@/components/HeroScene";
 import RecommendForm from "@/components/RecommendForm";
 
 const PROMOS = [
-  { eyebrow: "병을 열어 알약까지", title: "3D 영양제 책상\n구경해보세요", href: "/desk", icon: "🧴" },
-  { eyebrow: "1분이면 끝나요", title: "무료 맞춤 추천\n바로 받기", href: "/#recommend", icon: "🎁" },
+  { eyebrow: "병을 열어 알약까지", title: "3D 영양제 책상\n구경해보세요", href: "/desk" },
+  { eyebrow: "1분이면 끝나요", title: "무료 맞춤 추천\n바로 받기", href: "/#recommend" },
 ];
 
 const PROMISES = [
-  { icon: "🏛️", title: "식약처 기능성 기준", description: "인정된 기능성 수준의 정보만 알려드려요" },
-  { icon: "💊", title: "먹는 약까지 고려", description: "함께 먹으면 안 되는 조합을 걸러드려요" },
-  { icon: "🔒", title: "개인정보 저장 안 함", description: "입력한 내용은 추천에만 쓰고 바로 지워요" },
+  { title: "식약처 기능성 기준", description: "인정된 기능성 수준의 정보만 알려드려요" },
+  { title: "먹는 약까지 고려", description: "함께 먹으면 안 되는 조합을 걸러드려요" },
+  { title: "개인정보 저장 안 함", description: "입력한 내용은 추천에만 쓰고 바로 지워요" },
 ];
 
 export default function Home() {
@@ -35,9 +35,6 @@ export default function Home() {
               className="absolute top-1/2 right-3 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-black/15 text-sm text-white transition group-hover:bg-brand sm:right-6 sm:size-9"
             >
               ›
-            </span>
-            <span aria-hidden className="absolute right-1 -bottom-2 text-4xl opacity-90 sm:right-20 sm:text-6xl">
-              {promo.icon}
             </span>
           </Link>
         ))}
@@ -90,18 +87,13 @@ export default function Home() {
 
         <ul className="no-scrollbar -mx-5 mt-10 flex snap-x gap-3 overflow-x-auto px-5 pt-2 pb-8 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-[1.45fr_0.9fr_0.9fr_1.5fr] lg:overflow-visible">
           <PreviewCard href="/#recommend" label="맞춤 추천" value="고민 3개" sub="나이·성별 반영" className="w-72">
-            <span className="flex gap-2 text-[0.7rem] text-ink-soft">
-              <Legend color="bg-[#bbf7d0]">피로</Legend>
-              <Legend color="bg-[#93c5fd]">뼈</Legend>
-              <Legend color="bg-[#5eead4]">눈</Legend>
-            </span>
-            <span className="mt-2.5 grid grid-cols-4 gap-1.5">
-              {["😴", "🦴", "👀"].map((icon) => (
-                <span key={icon} className="flex aspect-square items-center justify-center rounded-xl bg-surface text-2xl">
-                  {icon}
+            <span className="grid grid-cols-4 gap-1.5">
+              {["피로", "뼈", "눈"].map((text) => (
+                <span key={text} className="flex h-11 items-center justify-center rounded-xl bg-surface text-[0.8rem] font-medium text-ink-soft">
+                  {text}
                 </span>
               ))}
-              <span className="flex aspect-square items-center justify-center rounded-xl bg-mint text-xl font-bold text-brand">
+              <span className="flex h-11 items-center justify-center rounded-xl bg-mint text-base font-semibold text-brand">
                 +
               </span>
             </span>
@@ -123,9 +115,6 @@ export default function Home() {
                 <span className="text-ink-soft/80">으로도</span>
                 <br />
                 <span className="text-ink-soft/80">찾아요</span>
-              </span>
-              <span aria-hidden className="flex size-10 items-center justify-center rounded-full bg-mint text-xl">
-                🔍
               </span>
             </span>
           </PreviewCard>
@@ -150,12 +139,9 @@ export default function Home() {
         </h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-3">
           {PROMISES.map((promise) => (
-            <li key={promise.title} className="flex items-center gap-4 rounded-2xl bg-surface p-5">
-              <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl">
-                {promise.icon}
-              </span>
-              <span className="flex flex-col">
-                <strong className="text-base font-bold">{promise.title}</strong>
+            <li key={promise.title} className="flex flex-col gap-1 rounded-2xl bg-surface px-6 py-5">
+              <span className="flex flex-col gap-1">
+                <strong className="text-base font-semibold">{promise.title}</strong>
                 <span className="text-[0.85rem] leading-6 text-ink-soft">{promise.description}</span>
               </span>
             </li>
@@ -167,15 +153,6 @@ export default function Home() {
         <RecommendForm />
       </div>
     </main>
-  );
-}
-
-function Legend({ color, children }: { color: string; children: React.ReactNode }) {
-  return (
-    <span className="flex items-center gap-1">
-      <span aria-hidden className={`size-2 rounded-sm ${color}`} />
-      {children}
-    </span>
   );
 }
 

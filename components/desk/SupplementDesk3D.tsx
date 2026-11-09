@@ -107,7 +107,7 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
         </p>
 
         {hovered && stage === "desk" && (
-          <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-foreground/85 px-5 py-2 text-lg font-black text-white">
+          <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-foreground/85 px-5 py-2 text-lg font-bold text-white">
             {hovered.name}
           </p>
         )}
@@ -153,7 +153,7 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
       {info && <div className={stage === "poured" ? "lg:hidden" : ""}>{info}</div>}
 
       <section aria-labelledby="desk-list-title" className="flex flex-col gap-3">
-        <h2 id="desk-list-title" className="text-xl font-black text-foreground">
+        <h2 id="desk-list-title" className="text-xl font-bold text-foreground">
           목록에서 골라 집기
         </h2>
         <ul className="flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ function ActionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-16 items-center gap-2 rounded-2xl px-7 text-xl font-black shadow-card disabled:opacity-60 ${
+      className={`flex h-16 items-center gap-2 rounded-2xl px-7 text-xl font-bold shadow-card disabled:opacity-60 ${
         primary
           ? "bg-accent text-white hover:bg-accent-dark"
           : "border-2 border-brand bg-white text-brand hover:bg-brand-soft"

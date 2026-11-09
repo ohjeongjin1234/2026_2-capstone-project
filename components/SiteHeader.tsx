@@ -26,7 +26,7 @@ export default function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5">
         <Link href="/" aria-label="NutriVida 처음 화면" className="flex shrink-0 items-center gap-1.5">
           <LogoMark className="size-7" />
-          <span className="text-xl font-black tracking-tight text-brand-bright">
+          <span className="text-xl font-bold tracking-tight text-brand-bright">
             nutri<span className="text-accent-bright">vida</span>
           </span>
         </Link>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
           />
           <nav className="absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col gap-6 bg-white p-6 shadow-xl animate-[drawer-in_0.25s_ease-out]">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xl font-black">
+              <span className="flex items-center gap-2 text-xl font-bold">
                 <LogoMark className="size-8" />
                 Nutri<span className="-ml-2 text-accent-bright">Vida</span>
               </span>
@@ -84,12 +84,10 @@ export default function SiteHeader() {
                       onClick={() => setOpen(false)}
                       className="flex items-center gap-3 rounded-2xl px-3 py-3 text-lg font-bold hover:bg-surface"
                     >
-                      <span aria-hidden className="text-2xl">{service.icon}</span>
                       {service.title}
                     </Link>
                   ) : (
                     <span className="flex items-center gap-3 px-3 py-3 text-lg font-bold text-ink-soft/60">
-                      <span aria-hidden className="text-2xl grayscale">{service.icon}</span>
                       {service.title}
                       <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs">준비 중</span>
                     </span>

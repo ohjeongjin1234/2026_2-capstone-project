@@ -18,7 +18,7 @@ export default async function DeskPage() {
           <Link href="/" className="self-start text-lg font-bold text-brand underline underline-offset-4">
             ← 처음 화면으로
           </Link>
-          <h1 className="text-4xl font-black tracking-tight text-foreground">영양제 책상</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">영양제 책상</h1>
           <p className="-mt-2 text-xl leading-9 text-ink-soft">
             내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 보면 어떤 알약인지,
             어떻게 먹으면 좋은지 알려드려요.

@@ -119,7 +119,7 @@ export default function RecommendForm() {
           )}
 
           <fieldset className="flex flex-col gap-3">
-            <legend className="mb-3 flex items-center gap-3 text-xl font-black text-foreground">
+            <legend className="mb-3 flex items-center gap-3 text-xl font-bold text-foreground">
               <StepBadge step={3} />
               건강 고민 <span className="text-base font-bold text-ink-soft">(최대 {MAX_CONCERNS}개)</span>
             </legend>
@@ -152,7 +152,7 @@ export default function RecommendForm() {
           </fieldset>
 
           <div className="flex flex-col gap-3">
-            <label htmlFor="medications" className="flex items-center gap-3 text-xl font-black text-foreground">
+            <label htmlFor="medications" className="flex items-center gap-3 text-xl font-bold text-foreground">
               <StepBadge step={4} />
               지금 먹고 있는 약 <span className="text-base font-bold text-ink-soft">(선택)</span>
             </label>
@@ -171,7 +171,7 @@ export default function RecommendForm() {
           <button
             type="submit"
             disabled={loading}
-            className="h-20 w-full rounded-2xl bg-accent text-2xl font-black text-white shadow-card hover:bg-accent-dark disabled:opacity-70"
+            className="h-20 w-full rounded-2xl bg-accent text-2xl font-bold text-white shadow-card hover:bg-accent-dark disabled:opacity-70"
           >
             {loading ? "영양제를 고르고 있어요…" : "영양제 추천받기"}
           </button>
@@ -205,7 +205,7 @@ function StepBadge({ step }: { step: number }) {
   return (
     <span
       aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-black text-brand"
+      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-bold text-brand"
     >
       {step}
     </span>
@@ -227,7 +227,7 @@ function ChoiceGroup<T extends string>({
 }) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 flex items-center gap-3 text-xl font-black text-foreground">
+      <legend className="mb-3 flex items-center gap-3 text-xl font-bold text-foreground">
         <StepBadge step={step} />
         {legend}
       </legend>
@@ -266,7 +266,7 @@ function RecommendationList({ source, result }: { source: "ai" | "basic"; result
       )}
 
       <div className="flex flex-col gap-2">
-        <h2 className="text-3xl font-black text-foreground">
+        <h2 className="text-3xl font-bold text-foreground">
           추천 영양제 <span className="text-brand">{result.recommendations.length}가지</span>
         </h2>
         {result.summary && <p className="text-xl leading-9 text-foreground">{result.summary}</p>}
@@ -274,7 +274,7 @@ function RecommendationList({ source, result }: { source: "ai" | "basic"; result
 
       {result.generalCautions.length > 0 && (
         <div className="rounded-3xl bg-caution-soft px-6 py-5">
-          <h3 className="text-xl font-black text-caution">함께 알아두세요</h3>
+          <h3 className="text-xl font-bold text-caution">함께 알아두세요</h3>
           <ul className="mt-2 list-disc space-y-2 pl-6 text-lg leading-8 text-foreground">
             {result.generalCautions.map((caution) => (
               <li key={caution}>{caution}</li>

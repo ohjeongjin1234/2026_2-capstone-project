@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="mt-24 border-t border-line bg-surface">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 text-ink-soft md:flex-row md:justify-between">
             <div className="flex flex-col gap-3">
-              <span className="text-xl font-black tracking-tight text-foreground">
+              <span className="text-xl font-bold tracking-tight text-foreground">
                 Nutri<span className="text-accent-bright">Vida</span>
               </span>
               <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] font-medium">

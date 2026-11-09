@@ -20,7 +20,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
           <Link href="/" className="self-start text-lg font-bold text-brand underline underline-offset-4">
             ← 처음 화면으로
           </Link>
-          <h1 className="text-4xl font-black tracking-tight text-foreground">영양제 찾기</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">영양제 찾기</h1>
           <p className="-mt-2 text-xl leading-9 text-ink-soft">영양제 이름이나 건강 고민으로 찾아보세요.</p>
           <SearchForm defaultValue={query} />
         </div>

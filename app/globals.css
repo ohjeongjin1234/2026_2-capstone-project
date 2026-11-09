@@ -48,22 +48,25 @@
   --shadow-soft: 0 2px 6px rgb(17 24 39 / 0.04), 0 10px 30px -12px rgb(17 24 39 / 0.12);
 }
 
-/* 기본 글자 18px, "글자 크게" 선택 시 21px. rem 단위라 화면 전체가 함께 커진다. */
+/* 기본 글자 16px, "글자 크게" 선택 시 19px. rem 단위라 화면 전체가 함께 커진다. */
 html {
-  font-size: 112.5%;
+  font-size: 100%;
   scroll-behavior: smooth;
 }
 
 html[data-text-size="large"] {
-  font-size: 131.25%;
+  font-size: 118.75%;
 }
 
 body {
   background: #ffffff;
   color: var(--foreground);
   font-family: var(--font-sans);
-  line-height: 1.7;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
   word-break: keep-all;
+  font-feature-settings: "ss06";
+  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {
