@@ -129,17 +129,17 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
       <div className="flex flex-wrap items-center gap-3">
         {stage === "held" && (
           <ActionButton primary disabled={busy} onClick={() => void scene.current?.openLid()}>
-            <span aria-hidden>🔓</span> 뚜껑 열기
+            뚜껑 열기
           </ActionButton>
         )}
         {stage === "opened" && (
           <ActionButton primary disabled={busy} onClick={() => void scene.current?.pour()}>
-            <span aria-hidden>✋</span> 손바닥에 털기
+            손바닥에 털기
           </ActionButton>
         )}
         {stage === "poured" && (
           <ActionButton primary disabled={busy} onClick={() => void scene.current?.putDown()}>
-            <span aria-hidden>↩</span> 다른 영양제 고르기
+            다른 영양제 고르기
           </ActionButton>
         )}
         {(stage === "held" || stage === "opened") && (
@@ -204,10 +204,10 @@ function ActionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-16 items-center gap-2 rounded-2xl px-7 text-xl font-bold shadow-card disabled:opacity-60 ${
+      className={`flex h-14 items-center gap-2 rounded-2xl px-7 text-lg font-semibold disabled:opacity-60 ${
         primary
-          ? "bg-accent text-white hover:bg-accent-dark"
-          : "border-2 border-brand bg-white text-brand hover:bg-brand-soft"
+          ? "bg-brand text-white hover:bg-brand-dark"
+          : "border border-line bg-white text-foreground hover:bg-surface"
       }`}
     >
       {children}

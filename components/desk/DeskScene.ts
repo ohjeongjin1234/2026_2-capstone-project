@@ -26,6 +26,7 @@ type BottleObj = {
   home: THREE.Vector3;
   homeYaw: number;
   hover: number;
+  contact: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 };
 
 type PillObj = {
@@ -68,54 +69,259 @@ function canvasTexture(width: number, height: number, draw: (g: CanvasRenderingC
   return texture;
 }
 
-function woodTexture() {
-  const random = seededRandom(7);
-  const texture = canvasTexture(1024, 512, (g) => {
-    const base = g.createLinearGradient(0, 0, 0, 512);
-    base.addColorStop(0, "#c99560");
-    base.addColorStop(1, "#b67d49");
-    g.fillStyle = base;
-    g.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 260; i++) {
-      const y = random() * 512;
-      const amp = 2 + random() * 6;
-      const freq = 0.004 + random() * 0.01;
-      g.strokeStyle = `rgba(90, 52, 22, ${0.03 + random() * 0.1})`;
-      g.lineWidth = 0.5 + random() * 2;
-      g.beginPath();
-      for (let x = 0; x <= 1024; x += 16) g.lineTo(x, y + Math.sin(x * freq + i) * amp);
-      g.stroke();
+// 부드러운 2D 값 노이즈 (0~1). 나뭇결·석고 벽 같은 자연스러운 무늬에 쓴다.
+function valueNoise(seed: number) {
+  const hash = (x: number, y: number) => {
+    let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  return (x: number, y: number) => {
+    const xi = Math.floor(x);
+    const yi = Math.floor(y);
+    const u = smooth(x - xi);
+    const v = smooth(y - yi);
+    const a = hash(xi, yi);
+    const b = hash(xi + 1, yi);
+    const c = hash(xi, yi + 1);
+    const d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+
+// 픽셀 단위로 그린 캔버스를 색 텍스처와 흑백(거칠기·요철) 텍스처로 함께 돌려준다.
+function pixelTextures(
+  width: number,
+  height: number,
+  shade: (x: number, y: number) => { rgb: [number, number, number]; height: number },
+) {
+  const color = document.createElement("canvas");
+  const relief = document.createElement("canvas");
+  color.width = relief.width = width;
+  color.height = relief.height = height;
+  const colorData = new ImageData(width, height);
+  const reliefData = new ImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const { rgb, height: h } = shade(x, y);
+      const i = (y * width + x) * 4;
+      colorData.data[i] = rgb[0];
+      colorData.data[i + 1] = rgb[1];
+      colorData.data[i + 2] = rgb[2];
+      colorData.data[i + 3] = 255;
+      reliefData.data[i] = reliefData.data[i + 1] = reliefData.data[i + 2] = h * 255;
+      reliefData.data[i + 3] = 255;
     }
+  }
+  color.getContext("2d")!.putImageData(colorData, 0, 0);
+  relief.getContext("2d")!.putImageData(reliefData, 0, 0);
+  const map = new THREE.CanvasTexture(color);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const bump = new THREE.CanvasTexture(relief);
+  bump.colorSpace = THREE.NoColorSpace;
+  for (const texture of [map, bump]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+  }
+  return { map, bump };
+}
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// 오크 원목 상판. 판자마다 색과 결이 조금씩 다르고, 길게 흐르는 나뭇결과 작은 물관 자국이 있다.
+function woodTextures() {
+  const noise = valueNoise(11);
+  const fine = valueNoise(23);
+  const W = 1024;
+  const H = 512;
+  const PLANK = 128;
+  const light = [196, 152, 106];
+  const dark = [128, 84, 48];
+  const textures = pixelTextures(W, H, (x, y) => {
+    const plank = Math.floor(y / PLANK);
+    const tone = noise(plank * 7.3, 0.5) * 0.35 - 0.1;
+    const py = y + plank * 37;
+    // 길게 곧게 흐르는 나뭇결: 결이 x 방향으로 뻗고 아주 완만하게만 휜다
+    const warp = noise(x * 0.0025 + plank * 3, py * 0.012) * 3 + noise(x * 0.015, py * 0.08) * 0.35;
+    const ring = (py * 0.16 + warp) % 1;
+    const grain = Math.pow(Math.abs(ring - 0.5) * 2, 8);
+    // 결을 따라 길쭉한 물관 자국과 가는 줄무늬
+    const pores = fine(x * 0.05, y * 0.7) > 0.8 ? 0.18 : 0;
+    const streak = fine(x * 0.004, y * 0.45) * 0.3;
+    let t = THREE.MathUtils.clamp(0.25 + grain * 0.55 + streak + pores + tone, 0, 1);
     // 판자 이음매
-    for (let y = 128; y < 512; y += 128) {
-      g.fillStyle = "rgba(70, 38, 15, 0.35)";
-      g.fillRect(0, y - 1, 1024, 2);
+    const seam = y % PLANK;
+    if (seam < 2 || seam > PLANK - 2) t = Math.min(1, t + 0.55);
+    return {
+      rgb: [mix(light[0], dark[0], t), mix(light[1], dark[1], t), mix(light[2], dark[2], t)],
+      height: 1 - Math.min(1, grain * 0.6 + pores + (seam < 2 || seam > PLANK - 2 ? 0.8 : 0)),
+    };
+  });
+  for (const texture of [textures.map, textures.bump]) texture.repeat.set(1.4, 1.6);
+  return textures;
+}
+
+// 은은한 석고 벽 질감
+function plasterTextures() {
+  const noise = valueNoise(5);
+  const textures = pixelTextures(256, 256, (x, y) => {
+    const n = noise(x * 0.05, y * 0.05) * 0.6 + noise(x * 0.3, y * 0.3) * 0.4;
+    const v = 236 - n * 10;
+    return { rgb: [v, v - 4, v - 11], height: n };
+  });
+  for (const texture of [textures.map, textures.bump]) texture.repeat.set(6, 3);
+  return textures;
+}
+
+// 창밖 풍경: 하늘과 흐릿한 나무
+function skyTexture() {
+  const random = seededRandom(3);
+  return canvasTexture(512, 384, (g) => {
+    const sky = g.createLinearGradient(0, 0, 0, 384);
+    sky.addColorStop(0, "#a9cdea");
+    sky.addColorStop(0.65, "#e3eef3");
+    sky.addColorStop(1, "#f4efe2");
+    g.fillStyle = sky;
+    g.fillRect(0, 0, 512, 384);
+    g.filter = "blur(14px)";
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = `rgba(${70 + random() * 40}, ${120 + random() * 40}, ${70 + random() * 30}, 0.85)`;
+      g.beginPath();
+      g.arc(random() * 512, 300 + random() * 90, 40 + random() * 50, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.filter = "none";
+  });
+}
+
+// 물건이 바닥에 닿는 곳의 부드러운 그림자(접지 그림자)
+function contactShadowTexture() {
+  return canvasTexture(128, 128, (g) => {
+    const gradient = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, "rgba(0,0,0,1)");
+    gradient.addColorStop(0.45, "rgba(0,0,0,0.55)");
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, 128, 128);
+  });
+}
+
+// 알약 표면의 미세한 점 (분말을 눌러 만든 정제 느낌)
+function speckleTexture() {
+  const random = seededRandom(9);
+  const texture = canvasTexture(128, 128, (g) => {
+    g.fillStyle = "#808080";
+    g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 900; i++) {
+      const v = random() > 0.5 ? 255 : 0;
+      g.fillStyle = `rgba(${v},${v},${v},${0.15 + random() * 0.25})`;
+      g.fillRect(random() * 128, random() * 128, 1 + random() * 1.5, 1 + random() * 1.5);
     }
   });
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(1.6, 1.2);
+  texture.colorSpace = THREE.NoColorSpace;
   return texture;
 }
 
-function labelTexture(look: BottleStyle) {
-  return canvasTexture(1024, 256, (g) => {
-    g.fillStyle = "#ffffff";
-    g.fillRect(0, 0, 1024, 256);
+// 길쭉한 잎 하나. 아래(y=0)에서 위로 자라며 끝이 뾰족하고, 바깥(+z)으로 휘고 가운데 잎맥이 살짝 접힌다.
+function leafGeometry(length: number, width: number, bend: number) {
+  const geometry = new THREE.PlaneGeometry(1, 1, 2, 14);
+  const position = geometry.getAttribute("position");
+  for (let i = 0; i < position.count; i++) {
+    const side = position.getX(i) * 2; // -1, 0, 1
+    const t = position.getY(i) + 0.5; // 0(밑) ~ 1(끝)
+    const half = (width / 2) * Math.sin(Math.PI * Math.min(1, t * 1.05)) ** 0.7;
+    position.setXYZ(i, side * half, t * length, bend * length * t * t - Math.abs(side) * half * 0.35);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const PILL_UNIT: Record<PillShape, string> = { capsule: "캡슐", softgel: "캡슐", tablet: "정", round: "정" };
+
+// 병 라벨. 가운데(병 앞면)에 제품 이름, 뒤쪽에 영양 정보 표와 바코드가 있는 실제 영양제 라벨 구성.
+function labelTexture(look: BottleStyle, name: string) {
+  const W = 2048;
+  const H = 512;
+  const random = seededRandom(name.length * 31 + look.short.length);
+  // 2048×512 좌표로 그리되 실제 텍스처는 75% 크기로 만든다. 병 14개의 GPU 메모리를 휴대폰에서도 감당할 수 있게.
+  const SCALE = 0.75;
+  return canvasTexture(W * SCALE, H * SCALE, (g) => {
+    g.scale(SCALE, SCALE);
+    g.fillStyle = "#fbfaf6";
+    g.fillRect(0, 0, W, H);
+
+    // 위아래 색 띠
     g.fillStyle = look.lid;
-    g.fillRect(0, 0, 1024, 18);
-    g.fillRect(0, 238, 1024, 18);
+    g.fillRect(0, 0, W, 46);
+    g.globalAlpha = 0.18;
+    g.fillRect(0, 46, W, 10);
+    g.globalAlpha = 1;
+    g.fillStyle = look.lid;
+    g.fillRect(0, H - 34, W, 34);
+
+    const cx = W / 2;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillStyle = "#13231a";
-    let size = 130;
+
+    // 브랜드
+    g.fillStyle = "#4b5a52";
+    g.font = `700 34px ${FONT}`;
+    g.fillText("NUTRIVIDA", cx, 98);
+
+    // 큰 약칭
+    g.fillStyle = look.lid;
+    let size = 170;
     do {
-      g.font = `900 ${size}px ${FONT}`;
+      g.font = `800 ${size}px ${FONT}`;
       size -= 6;
-    } while (g.measureText(look.short).width > 300 && size > 40);
-    g.fillText(look.short, 512, 118);
-    g.font = `700 30px ${FONT}`;
-    g.fillStyle = "#46534c";
-    g.fillText("NutriVida", 512, 205);
+    } while (g.measureText(look.short).width > 420 && size > 60);
+    g.fillText(look.short, cx, 222);
+
+    // 제품 이름
+    g.fillStyle = "#1c2420";
+    size = 56;
+    do {
+      g.font = `700 ${size}px ${FONT}`;
+      size -= 2;
+    } while (g.measureText(name).width > 560 && size > 28);
+    g.fillText(name, cx, 338);
+
+    // 건강기능식품 표시와 용량
+    g.font = `600 28px ${FONT}`;
+    g.fillStyle = "#6b7770";
+    g.fillText(`건강기능식품  ·  60${PILL_UNIT[look.pill]}`, cx, 408);
+
+    // 뒷면: 영양 정보 표 (가는 줄)
+    const backLeft = 120;
+    g.textAlign = "left";
+    g.font = `700 26px ${FONT}`;
+    g.fillStyle = "#2b332f";
+    g.fillText("영양·기능정보", backLeft, 100);
+    g.fillStyle = "#c9cec9";
+    for (let row = 0; row < 7; row++) {
+      const y = 140 + row * 38;
+      g.fillRect(backLeft, y, 360, 2);
+      g.fillStyle = "#9aa39d";
+      g.fillRect(backLeft, y + 12, 120 + random() * 120, 12);
+      g.fillRect(backLeft + 300, y + 12, 50, 12);
+      g.fillStyle = "#c9cec9";
+    }
+
+    // 뒷면 오른쪽: 바코드
+    const barX = W - 420;
+    g.fillStyle = "#ffffff";
+    g.fillRect(barX - 20, 150, 300, 200);
+    g.fillStyle = "#111111";
+    let bx = barX;
+    while (bx < barX + 260) {
+      const w = 2 + Math.floor(random() * 5);
+      if (random() > 0.4) g.fillRect(bx, 170, w, 140);
+      bx += w + 2;
+    }
+    g.font = `500 22px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText("8 801234 567890", barX + 130, 330);
   });
 }
 
@@ -131,8 +337,21 @@ function ridgeTexture() {
   });
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
-  texture.repeat.set(3, 1);
+  texture.repeat.set(4, 1);
+  texture.anisotropy = 8;
   return texture;
+}
+
+// 줄 노트 속지 (가는 파란 줄 + 왼쪽 빨간 여백선)
+function notebookPageTexture() {
+  return canvasTexture(256, 352, (g) => {
+    g.fillStyle = "#fbf8f0";
+    g.fillRect(0, 0, 256, 352);
+    g.fillStyle = "rgba(90, 130, 190, 0.35)";
+    for (let y = 40; y < 352; y += 14) g.fillRect(0, y, 256, 1);
+    g.fillStyle = "rgba(200, 70, 70, 0.4)";
+    g.fillRect(36, 0, 1.5, 352);
+  });
 }
 
 function pillGeometry(shape: PillShape, colors: [string, string]) {
@@ -160,34 +379,74 @@ function pillGeometry(shape: PillShape, colors: [string, string]) {
       half = 0.0074;
       break;
     case "tablet":
-      geometry = new THREE.CylinderGeometry(0.0085, 0.0085, 0.0055, 32);
+      // 길쭉한 정제: 옆면이 살짝 볼록하고 위아래가 둥글게 솟은 모양
+      geometry = tabletGeometry(0.0085, 0.0034, 0.0012);
       geometry.scale(1.6, 1, 1);
-      half = 0.00275;
+      half = 0.0029;
       break;
     case "round":
-      geometry = new THREE.CylinderGeometry(0.0088, 0.0088, 0.005, 32);
+      geometry = tabletGeometry(0.0088, 0.0028, 0.0011);
       half = 0.0025;
       break;
   }
   return { geometry, half, rest };
 }
 
+// 가장자리가 깎이고 윗면이 둥근 정제 단면을 돌려 만든 형태
+function tabletGeometry(radius: number, band: number, dome: number) {
+  const points: THREE.Vector2[] = [];
+  const bevel = radius * 0.22;
+  const steps = 10;
+  // 위 돔 (가운데 → 가장자리)
+  for (let i = 0; i <= steps; i++) {
+    const r = (i / steps) * (radius - bevel);
+    const y = band / 2 + dome * (1 - (r / (radius - bevel)) ** 2);
+    points.push(new THREE.Vector2(r, y));
+  }
+  // 깎인 모서리와 옆띠
+  for (let i = 1; i <= 4; i++) {
+    const a = (i / 4) * (Math.PI / 2);
+    points.push(new THREE.Vector2(radius - bevel + Math.sin(a) * bevel, band / 2 - bevel * 0.4 + Math.cos(a) * bevel * 0.4));
+  }
+  const top = points.slice();
+  const bottom = top.map((p) => new THREE.Vector2(p.x, -p.y)).reverse();
+  // LatheGeometry는 아래→위 순서의 단면이어야 법선이 바깥을 향한다.
+  const geometry = new THREE.LatheGeometry([...top, ...bottom].reverse(), 40);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+let speckle: THREE.Texture | null = null;
+
 function pillMaterial(shape: PillShape, colors: [string, string]) {
   if (shape === "capsule") {
-    return new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, clearcoat: 0.6 });
+    return new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.15 });
   }
   if (shape === "softgel") {
+    // 젤라틴 막 안에 기름이 든 연질캡슐: 반짝이고 빛이 살짝 비친다
     return new THREE.MeshPhysicalMaterial({
       color: colors[0],
-      roughness: 0.05,
+      roughness: 0.06,
       clearcoat: 1,
+      clearcoatRoughness: 0.03,
+      ior: 1.5,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.86,
       emissive: colors[1],
-      emissiveIntensity: 0.15,
+      emissiveIntensity: 0.22,
+      specularIntensity: 1,
     });
   }
-  return new THREE.MeshPhysicalMaterial({ color: colors[0], roughness: 0.6, clearcoat: 0.2 });
+  speckle ??= speckleTexture();
+  // 분말을 눌러 만든 정제: 무광이고 표면에 미세한 점이 있다
+  return new THREE.MeshPhysicalMaterial({
+    color: colors[0],
+    roughness: 0.78,
+    bumpMap: speckle,
+    bumpScale: 0.6,
+    sheen: 0.3,
+    sheenColor: colors[1],
+  });
 }
 
 export class DeskScene {
@@ -223,8 +482,9 @@ export class DeskScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    // Neutral: 제품 사진처럼 색을 과장하지 않고 밝은 부분만 자연스럽게 눌러준다.
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 0.95;
     this.renderer.domElement.style.display = "block";
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
@@ -232,8 +492,8 @@ export class DeskScene {
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.35;
-    this.scene.background = new THREE.Color("#dfe9d8");
+    this.scene.environmentIntensity = 0.5;
+    this.scene.background = new THREE.Color("#e9e4dc");
     this.scene.add(this.camera);
 
     this.buildRoom();
@@ -258,11 +518,11 @@ export class DeskScene {
   // ---------- 장면 만들기 ----------
 
   private buildRoom() {
-    const hemi = new THREE.HemisphereLight("#fff6e8", "#8b6b4f", 1.1);
+    const hemi = new THREE.HemisphereLight("#fdf6ec", "#7a5c40", 0.7);
     this.scene.add(hemi);
 
-    // 왼쪽 뒤 창문에서 들어오는 햇빛
-    const sun = new THREE.DirectionalLight("#fff1dc", 2.4);
+    // 왼쪽 뒤 창문에서 들어오는 햇빛. 그림자 가장자리를 부드럽게 퍼뜨린다.
+    const sun = new THREE.DirectionalLight("#fff0d9", 2.6);
     sun.position.set(-1.3, 1.8, -0.7);
     sun.target.position.set(0, 0, -0.2);
     sun.castShadow = true;
@@ -270,25 +530,32 @@ export class DeskScene {
     Object.assign(sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 5 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
-    sun.shadow.radius = 4;
+    sun.shadow.radius = 7;
+    sun.shadow.blurSamples = 16;
     this.scene.add(sun, sun.target);
 
+    // 앉은 사람 뒤쪽에서 은은하게 채우는 빛 (그림자 없음)
+    const fill = new THREE.DirectionalLight("#e8eef7", 0.45);
+    fill.position.set(0.6, 1.2, 1.5);
+    this.scene.add(fill);
+
+    const plaster = plasterTextures();
     const wall = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 4),
-      new THREE.MeshStandardMaterial({ color: "#e4eedd", roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ map: plaster.map, bumpMap: plaster.bump, bumpScale: 0.4, roughness: 0.95 }),
     );
     wall.position.set(0, 1, -1.05);
     wall.receiveShadow = true;
     this.scene.add(wall);
 
-    // 창문 (빛나는 유리 + 창틀)
+    // 창문 (창밖 풍경 + 창틀). 바깥 풍경은 조명 영향을 받지 않게 그대로 보여준다.
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(0.9, 0.65),
-      new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#fff6e0", emissiveIntensity: 1.4 }),
+      new THREE.MeshBasicMaterial({ map: skyTexture(), color: new THREE.Color(1.15, 1.15, 1.15) }),
     );
     glass.position.set(-0.75, 0.62, -1.04);
     this.scene.add(glass);
-    const frameMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 });
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: "#f7f5f0", roughness: 0.5 });
     for (const [w, h, x, y] of [
       [0.96, 0.04, -0.75, 0.96],
       [0.96, 0.04, -0.75, 0.28],
@@ -301,13 +568,37 @@ export class DeskScene {
       this.scene.add(bar);
     }
 
+    // 책상 앞 모서리가 화면 아래에 보이지 않도록 사람 쪽(+z)으로 넉넉하게 늘린다.
+    const wood = woodTextures();
     const desk = new THREE.Mesh(
-      new THREE.BoxGeometry(2.2, 0.05, 1.15),
-      new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.55 }),
+      new THREE.BoxGeometry(2.2, 0.04, 1.7),
+      new THREE.MeshPhysicalMaterial({
+        map: wood.map,
+        bumpMap: wood.bump,
+        bumpScale: 0.8,
+        roughness: 0.48,
+        // 오일 마감한 원목처럼 은은한 윤기
+        clearcoat: 0.25,
+        clearcoatRoughness: 0.45,
+      }),
     );
-    desk.position.set(0, -0.025, -0.45);
+    desk.position.set(0, -0.02, -0.175);
     desk.receiveShadow = true;
     this.scene.add(desk);
+  }
+
+  private contactTexture = contactShadowTexture();
+
+  // 물건 바닥에 까는 부드러운 접지 그림자. 햇빛 그림자만으로는 물건이 떠 보여서 더한다.
+  private contactShadow(radius: number, opacity: number) {
+    const shadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 2, radius * 2),
+      new THREE.MeshBasicMaterial({ map: this.contactTexture, color: "#2b1a0c", transparent: true, opacity, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.0006;
+    shadow.renderOrder = 1;
+    return shadow;
   }
 
   private buildProps() {
@@ -337,7 +628,7 @@ export class DeskScene {
     bulb.position.set(0.135, 0.375, 0.02);
     const glow = new THREE.PointLight("#ffd29a", 0.8, 1.6, 2);
     glow.position.copy(bulb.position);
-    lamp.add(base, arm, head, bulb, glow);
+    lamp.add(base, arm, head, bulb, glow, this.contactShadow(0.13, 0.5));
     lamp.position.set(-0.86, 0, -0.78);
     this.scene.add(lamp);
 
@@ -345,7 +636,12 @@ export class DeskScene {
     const notebook = new THREE.Group();
     const cover = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.32), new THREE.MeshStandardMaterial({ color: "#0e7a4c", roughness: 0.7 })));
     cover.position.y = 0.006;
-    const pages = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.228, 0.01, 0.31), new THREE.MeshStandardMaterial({ color: "#fbf6e9", roughness: 0.9 })));
+    // 윗면(BoxGeometry 재질 순서 +x,-x,+y,-y,+z,-z 중 +y)에만 줄 노트 무늬를 입힌다.
+    const paperEdge = new THREE.MeshStandardMaterial({ color: "#f3eee2", roughness: 0.95 });
+    const paperTop = new THREE.MeshStandardMaterial({ map: notebookPageTexture(), roughness: 0.9 });
+    const pages = shadowed(
+      new THREE.Mesh(new THREE.BoxGeometry(0.228, 0.01, 0.31), [paperEdge, paperEdge, paperTop, paperEdge, paperEdge, paperEdge]),
+    );
     // 표지 윗면(y=0.012)과 겹치면 깜빡이므로 살짝 띄운다
     pages.position.set(0.004, 0.0125, 0);
     const pen = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 12), new THREE.MeshStandardMaterial({ color: "#f97316", roughness: 0.3 })));
@@ -369,23 +665,34 @@ export class DeskScene {
     const handle = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 12, 24, Math.PI), ceramic));
     handle.rotation.z = -Math.PI / 2;
     handle.position.set(0.042, 0.05, 0);
-    mug.add(cup, band, tea, handle);
+    mug.add(cup, band, tea, handle, this.contactShadow(0.07, 0.55));
     mug.position.set(0.66, 0, -0.16);
     mug.rotation.y = -0.6;
     this.scene.add(mug);
 
-    // 화분
+    // 화분: 테라코타 화분 + 흙 + 길쭉하게 휘어진 잎
     const plant = new THREE.Group();
-    const pot = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.12, 32), new THREE.MeshStandardMaterial({ color: "#e8692a", roughness: 0.8 })));
-    pot.position.y = 0.06;
-    plant.add(pot);
-    const leafMaterial = new THREE.MeshStandardMaterial({ color: "#2f9a62", roughness: 0.6, side: THREE.DoubleSide });
-    for (let i = 0; i < 7; i++) {
-      const leaf = shadowed(new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), leafMaterial));
-      leaf.scale.set(0.028, 0.1, 0.008);
-      const angle = (i / 7) * Math.PI * 2;
-      leaf.position.set(Math.cos(angle) * 0.03, 0.2, Math.sin(angle) * 0.03);
-      leaf.rotation.set(Math.sin(angle) * 0.5, -angle, Math.cos(angle) * 0.5);
+    const clay = new THREE.MeshStandardMaterial({ color: "#b5643c", roughness: 0.9 });
+    const pot = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.11, 40), clay));
+    pot.position.y = 0.055;
+    const rim = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.072, 0.022, 40), clay));
+    rim.position.y = 0.11;
+    const soil = new THREE.Mesh(new THREE.CircleGeometry(0.066, 32), new THREE.MeshStandardMaterial({ color: "#3b2a1f", roughness: 1 }));
+    soil.rotation.x = -Math.PI / 2;
+    soil.position.y = 0.116;
+    plant.add(pot, rim, soil, this.contactShadow(0.12, 0.55));
+
+    const random = seededRandom(17);
+    const leafMaterial = new THREE.MeshStandardMaterial({ color: "#3d8a4f", roughness: 0.55, side: THREE.DoubleSide });
+    const leafDark = new THREE.MeshStandardMaterial({ color: "#2c6b3c", roughness: 0.6, side: THREE.DoubleSide });
+    for (let i = 0; i < 11; i++) {
+      const length = 0.12 + random() * 0.09;
+      const leaf = shadowed(new THREE.Mesh(leafGeometry(length, 0.026 + random() * 0.01, 0.25 + random() * 0.35), i % 3 ? leafMaterial : leafDark));
+      const angle = (i / 11) * Math.PI * 2 + random() * 0.4;
+      leaf.position.set(Math.cos(angle) * 0.015, 0.11, Math.sin(angle) * 0.015);
+      // 가운데에서 바깥쪽으로 비스듬히 뻗는다
+      leaf.rotation.set(0, -angle + Math.PI / 2, 0);
+      leaf.rotateX(0.12 + random() * 0.35);
       plant.add(leaf);
     }
     plant.position.set(0.86, 0, -0.8);
@@ -409,33 +716,62 @@ export class DeskScene {
       [R * 0.82, H * 0.92], [R * 0.6, H * 0.95], [R * 0.56, H * 0.96], [R * 0.56, H],
       [R * 0.48, H], [R * 0.48, H * 0.9], [0.0001, H * 0.9],
     ].map(([x, y]) => new THREE.Vector2(x, y));
+    // 흰 병은 반무광 HDPE 플라스틱, 갈색·남색 같은 진한 병은 매끈한 PET 플라스틱 느낌을 낸다.
+    const glossy = look.finish === "gloss";
     const body = new THREE.MeshPhysicalMaterial({
       color: look.body,
-      roughness: 0.28,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.2,
+      roughness: glossy ? 0.12 : 0.42,
+      clearcoat: glossy ? 1 : 0.15,
+      clearcoatRoughness: glossy ? 0.05 : 0.5,
+      sheen: glossy ? 0 : 0.25,
+      sheenColor: "#ffffff",
       side: THREE.DoubleSide,
     });
-    const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 56), body);
+    const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 64), body);
     bodyMesh.castShadow = true;
     bodyMesh.receiveShadow = true;
 
-    // thetaStart=π 로 두면 라벨 텍스처 가운데가 병 앞(+z)을 향한다.
+    // 코팅된 종이 라벨. thetaStart=π 로 두면 라벨 텍스처 가운데가 병 앞(+z)을 향한다.
     const label = new THREE.Mesh(
-      new THREE.CylinderGeometry(R * 1.004, R * 1.004, H * 0.48, 64, 1, true, Math.PI, Math.PI * 2),
-      new THREE.MeshStandardMaterial({ map: labelTexture(look), roughness: 0.55 }),
+      new THREE.CylinderGeometry(R * 1.004, R * 1.004, H * 0.5, 72, 1, true, Math.PI, Math.PI * 2),
+      new THREE.MeshPhysicalMaterial({
+        map: labelTexture(look, data.name),
+        roughness: 0.45,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.3,
+      }),
     );
-    label.position.y = H * 0.44;
+    label.position.y = H * 0.45;
+    label.receiveShadow = true;
 
-    const lidSide = new THREE.MeshStandardMaterial({ color: look.lid, roughness: 0.45, bumpMap: this.ridge, bumpScale: 3 });
-    const lidCap = new THREE.MeshStandardMaterial({ color: look.lid, roughness: 0.35 });
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.62, L, 48), [lidSide, lidCap, lidCap]);
+    // 뚜껑 아래 목에 남는 개봉 확인 링
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(R * 0.6, R * 0.6, 0.0035, 48, 1, true),
+      new THREE.MeshStandardMaterial({ color: look.lid, roughness: 0.5, side: THREE.DoubleSide }),
+    );
+    ring.position.y = H * 0.965;
+
+    const lidSide = new THREE.MeshPhysicalMaterial({
+      color: look.lid,
+      roughness: 0.5,
+      bumpMap: this.ridge,
+      bumpScale: 1,
+      clearcoat: 0.2,
+    });
+    const lidCap = new THREE.MeshPhysicalMaterial({ color: look.lid, roughness: 0.38, clearcoat: 0.3 });
+    const lid = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.63, L, 64), [lidSide, lidCap, lidCap]);
     lid.castShadow = true;
+    lid.receiveShadow = true;
     const lidHome = new THREE.Vector3(0, H + L / 2 - 0.004, 0);
     lid.position.copy(lidHome);
 
-    group.add(bodyMesh, label, lid);
+    group.add(bodyMesh, label, ring, lid);
     this.scene.add(group);
+
+    // 접지 그림자는 병을 들어도 책상에 남아 있다가 흐려지도록 장면에 따로 둔다.
+    const contact = this.contactShadow(R * 1.9, 0.6);
+    this.scene.add(contact);
+
     this.bottles.set(data.id, {
       data,
       group,
@@ -446,12 +782,24 @@ export class DeskScene {
       home: new THREE.Vector3(),
       homeYaw: (seededRandom(index + 1)() - 0.5) * 0.5,
       hover: 0,
+      contact,
     });
   }
 
   // 왼손. 손바닥을 위로 펴고 손가락은 앞(-z)을 향한다. 엄지는 왼쪽(-x).
   private buildHand() {
-    const skin = new THREE.MeshPhysicalMaterial({ color: "#e9b693", roughness: 0.55, sheen: 0.4, sheenColor: "#ffd9c4" });
+    // 피부: 덜 채도 높은 살구색 + 은은한 붉은 기(피부 속으로 빛이 스미는 느낌을 흉내) + 부드러운 윤기
+    const skin = new THREE.MeshPhysicalMaterial({
+      color: "#dcae92",
+      roughness: 0.62,
+      sheen: 0.6,
+      sheenRoughness: 0.45,
+      sheenColor: "#ffc9b0",
+      emissive: "#6b2210",
+      emissiveIntensity: 0.07,
+      clearcoat: 0.06,
+      clearcoatRoughness: 0.6,
+    });
     const add = (geometry: THREE.BufferGeometry, setup: (mesh: THREE.Mesh) => void, parent: THREE.Object3D = this.hand) => {
       const mesh = new THREE.Mesh(geometry, skin);
       mesh.castShadow = true;
@@ -462,15 +810,17 @@ export class DeskScene {
     };
 
     add(new THREE.SphereGeometry(1, 40, 24), (m) => m.scale.set(PALM.a, PALM.b, PALM.c));
+    // 검지~새끼. 굵기와 길이가 조금씩 다르고, 살짝 부채꼴로 벌어진다. 손가락은 앞뒤로 약간 납작하다.
     const fingers = [
-      { x: -0.046, length: 0.046 },
-      { x: -0.016, length: 0.054 },
-      { x: 0.015, length: 0.05 },
-      { x: 0.044, length: 0.038 },
+      { x: -0.045, length: 0.047, radius: 0.0112, splay: 0.08 },
+      { x: -0.015, length: 0.055, radius: 0.0116, splay: 0.02 },
+      { x: 0.015, length: 0.051, radius: 0.011, splay: -0.04 },
+      { x: 0.043, length: 0.038, radius: 0.0095, splay: -0.12 },
     ];
     for (const finger of fingers) {
-      add(new THREE.CapsuleGeometry(0.0118, finger.length, 6, 12), (m) => {
-        m.rotation.x = -Math.PI / 2 + 0.35;
+      add(new THREE.CapsuleGeometry(finger.radius, finger.length, 8, 16), (m) => {
+        m.rotation.set(-Math.PI / 2 + 0.35, 0, finger.splay);
+        m.scale.set(1, 1, 0.86);
         m.position.set(finger.x, 0.004 + finger.length * 0.15, -PALM.c - finger.length / 2 + 0.012);
       });
     }
@@ -523,6 +873,7 @@ export class DeskScene {
         0,
         -0.3 - (rows - 1 - row) * spacingZ - (narrow ? 0.05 : 0),
       );
+      bottle.contact.position.set(bottle.home.x, bottle.contact.position.y, bottle.home.z);
       if (bottle !== this.held) {
         bottle.group.position.copy(bottle.home);
         bottle.group.rotation.set(0, bottle.homeYaw, 0);
@@ -931,6 +1282,13 @@ export class DeskScene {
         bottle.group.rotation.z = bottle.hover * 0.05;
       }
       bottle.body.emissive.setScalar(bottle.hover * 0.08);
+
+      // 병이 책상에서 떨어질수록 접지 그림자가 옅어지고 넓게 퍼진다.
+      const lift = bottle === this.held ? 1 : Math.min(1, Math.max(0, bottle.group.position.y - bottle.home.y) / 0.06);
+      const contact = bottle.contact;
+      const targetOpacity = 0.6 * (1 - lift);
+      contact.material.opacity += (targetOpacity - contact.material.opacity) * (1 - Math.exp(-dt * 10));
+      contact.scale.setScalar(1 + lift * 0.4);
     }
 
     this.stepPills(dt);
