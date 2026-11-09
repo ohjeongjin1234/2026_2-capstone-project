@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import HeroScene from "@/components/HeroScene";
+import { GUIDES } from "@/lib/guides";
+
+// 검색엔진에 알려줄 이 페이지의 공식 주소 (https://www.nutrivida.kr). layout의 metadataBase 기준.
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const PROMOS = [
   { eyebrow: "병을 열어 알약까지", title: "3D 영양제 책상\n구경해보세요", href: "/desk" },
@@ -134,6 +141,29 @@ export default function Home() {
             </Step>
           </ol>
         </div>
+      </section>
+
+      {/* 가이드 글: 사람이 읽을 거리 */}
+      <section aria-labelledby="guide-headline" className="mx-auto w-full max-w-6xl px-5 pt-20 sm:px-4 sm:pt-24">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="guide-headline" className="text-[1.6rem] leading-snug font-bold tracking-tight sm:text-[2.1rem]">
+            영양제 가이드
+          </h2>
+          <Link href="/guide" className="shrink-0 pb-1 text-base font-semibold text-brand hover:underline">
+            전체 보기
+          </Link>
+        </div>
+        <ul className="mt-6 grid border-t border-foreground/80 md:grid-cols-3 md:gap-8 md:border-t-0">
+          {GUIDES.slice(0, 3).map((guide) => (
+            <li key={guide.slug} className="border-b border-line md:border-t-2 md:border-b-0 md:border-foreground/80">
+              <Link href={`/guide/${guide.slug}`} className="group flex flex-col gap-2 py-5">
+                <h3 className="text-[1.15rem] leading-snug font-bold group-hover:text-brand">{guide.title}</h3>
+                <p className="text-[0.95rem] leading-7 text-ink-soft">{guide.summary}</p>
+                <p className="text-sm text-ink-soft/80">{guide.minutes}분 읽기</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* 약속: 카드 대신 가는 줄로 나눈 목록 */}

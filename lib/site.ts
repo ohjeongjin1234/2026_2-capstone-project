@@ -31,11 +31,25 @@ export const SERVICES: Service[] = [
     href: "/search",
   },
   {
+    icon: "📖",
+    title: "영양제 가이드",
+    description: "라벨 읽는 법부터 먹는 때까지 정리했어요",
+    href: "/guide",
+  },
+  {
     icon: "⚠️",
     title: "같이 먹으면 안 되는 조합",
     description: "영양제와 약의 궁합을 알려드려요",
+    href: "/guide/supplement-drug-interactions",
   },
 ];
+
+// 푸터에 두는 사이트 정보 링크
+export const INFO_LINKS = [
+  { title: "소개", href: "/about" },
+  { title: "문의하기", href: "/contact" },
+  { title: "개인정보처리방침", href: "/privacy" },
+] as const;
 
 export const NAV_LINKS = SERVICES.filter((service): service is Service & { href: string } =>
   Boolean(service.href),

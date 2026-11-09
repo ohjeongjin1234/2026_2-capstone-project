@@ -3,7 +3,8 @@ import Link from "next/link";
 import Disclaimer from "@/components/Disclaimer";
 import SiteHeader from "@/components/SiteHeader";
 import { getSiteUrl } from "@/lib/site-url";
-import { NAV_LINKS, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { OPERATOR } from "@/lib/operator";
+import { INFO_LINKS, NAV_LINKS, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -53,8 +54,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </li>
                 ))}
               </ul>
+              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.85rem]">
+                {INFO_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={link.href === "/privacy" ? "font-semibold text-foreground hover:underline" : "hover:text-foreground"}>
+                      {link.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
               <p className="text-[0.8rem] text-ink-soft/80">
-                © {new Date().getFullYear()} NutriVida · 운영: Oh jeong Jin · 문의: jmhojj@gmail.com
+                © {new Date().getFullYear()} NutriVida <span aria-hidden>|</span> 운영 {OPERATOR.name}{" "}
+                <span aria-hidden>|</span> {OPERATOR.email}
               </p>
             </div>
             <div className="flex max-w-md flex-col gap-2 text-[0.8rem] leading-6 [&_p]:text-ink-soft [&_strong]:text-foreground">

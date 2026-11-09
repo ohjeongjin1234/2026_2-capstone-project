@@ -1,3 +1,4 @@
+import { GUIDES } from "@/lib/guides";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -19,6 +20,28 @@ export async function GET() {
       pubDate: new Date().toUTCString(),
       guid: `${SITE_URL}/search`,
     },
+    {
+      title: "AI 맞춤 영양제 추천",
+      link: `${SITE_URL}/recommend`,
+      description: "몇 가지 질문에 답하면 AI가 나에게 필요한 영양제를 골라드립니다.",
+      pubDate: new Date().toUTCString(),
+      guid: `${SITE_URL}/recommend`,
+    },
+    {
+      title: "영양제 책상",
+      link: `${SITE_URL}/desk`,
+      description: "책상 위 영양제 병을 열어 안에 든 알약과 영양제 정보를 살펴볼 수 있습니다.",
+      pubDate: new Date().toUTCString(),
+      guid: `${SITE_URL}/desk`,
+    },
+    // 가이드 글은 실제 수정일을 발행일로 쓴다.
+    ...GUIDES.map((guide) => ({
+      title: guide.title,
+      link: `${SITE_URL}/guide/${guide.slug}`,
+      description: guide.summary,
+      pubDate: new Date(guide.updated).toUTCString(),
+      guid: `${SITE_URL}/guide/${guide.slug}`,
+    })),
   ];
 
   const lastBuildDate = new Date().toUTCString();

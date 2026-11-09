@@ -6,6 +6,7 @@ import { getAllSupplements } from "@/lib/supplement-db";
 export const metadata: Metadata = {
   title: "영양제 책상",
   description: "책상 위 영양제 병을 하나 골라 뚜껑을 열면, 안에 든 알약과 영양제 정보를 보여드려요.",
+  alternates: { canonical: "/desk" },
 };
 
 export default async function DeskPage() {

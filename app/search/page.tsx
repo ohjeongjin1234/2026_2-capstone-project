@@ -6,6 +6,7 @@ import { POPULAR_KEYWORDS, searchSupplements } from "@/lib/supplement-db";
 
 export const metadata: Metadata = {
   title: "영양제 찾기",
+  alternates: { canonical: "/search" },
 };
 
 export default async function SearchPage(props: PageProps<"/search">) {
