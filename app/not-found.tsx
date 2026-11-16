@@ -13,7 +13,7 @@ export default function NotFound() {
           처음 화면으로
         </Link>
         <Link href="/guide" className="flex h-12 items-center rounded-full border border-line px-6 font-semibold hover:bg-surface">
-          영양제 가이드
+          영양제 상식
         </Link>
         <Link href="/search" className="flex h-12 items-center rounded-full border border-line px-6 font-semibold hover:bg-surface">
           영양제 찾기

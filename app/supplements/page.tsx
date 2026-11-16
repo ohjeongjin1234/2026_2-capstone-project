@@ -45,7 +45,7 @@ export default async function SupplementListPage() {
             const matched = supplements.filter((s) => s.concerns.includes(concern.id));
             if (matched.length === 0) return null;
             return (
-              <div key={concern.id}>
+              <div key={concern.id} id={concern.id} className="scroll-mt-24 rounded-2xl target:bg-mint target:p-4">
                 <h3 className="font-semibold">{concern.label}</h3>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {matched.map((s) => (

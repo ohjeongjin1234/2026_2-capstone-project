@@ -4,7 +4,7 @@ import SupplementDesk3D from "@/components/desk/SupplementDesk3D";
 import { getAllSupplements } from "@/lib/supplement-db";
 
 export const metadata: Metadata = {
-  title: "영양제 책상",
+  title: "어디에 좋을까? 3D로 먹어 보는 영양제",
   description: "책상 위 영양제 병을 골라 뚜껑을 열고 알약을 먹어 보면, 그 영양제가 몸의 어디에 도움이 되는지 그림으로 보여드려요.",
   alternates: { canonical: "/desk" },
 };
@@ -19,7 +19,7 @@ export default async function DeskPage() {
           <Link href="/" className="self-start text-lg font-bold text-brand underline underline-offset-4">
             ← 처음 화면으로
           </Link>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground">영양제 책상</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground">어디에 좋을까?</h1>
           <p className="-mt-2 text-xl leading-9 text-ink-soft">
             내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 먹어 보면
             몸의 어디에 도움이 되는지 그림으로 보여드려요.

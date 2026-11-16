@@ -28,9 +28,9 @@ export async function GET() {
       guid: `${SITE_URL}/recommend`,
     },
     {
-      title: "영양제 책상",
+      title: "어디에 좋을까? 3D로 먹어 보는 영양제",
       link: `${SITE_URL}/desk`,
-      description: "책상 위 영양제 병을 열어 안에 든 알약과 영양제 정보를 살펴볼 수 있습니다.",
+      description: "3D 책상에서 영양제를 먹어 보면 몸의 어디에 도움이 되는지 그림으로 보여드립니다.",
       pubDate: new Date().toUTCString(),
       guid: `${SITE_URL}/desk`,
     },

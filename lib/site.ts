@@ -19,36 +19,25 @@ export const SERVICES: Service[] = [
     href: "/recommend",
   },
   {
-    icon: "🧴",
-    title: "영양제 책상",
-    description: "병을 열어 안에 든 알약을 살펴보세요",
-    href: "/desk",
-  },
-  {
     icon: "💊",
     title: "영양제 백과",
     description: "영양제별 효능, 섭취량, 주의사항을 정리했어요",
     href: "/supplements",
   },
   {
-    icon: "🔍",
-    title: "영양제 찾기",
-    description: "영양제 이름이나 고민으로 찾아보세요",
-    href: "/search",
+    icon: "🧴",
+    title: "어디에 좋을까?",
+    description: "3D로 영양제를 먹어 보면 몸의 어디에 좋은지 보여드려요",
+    href: "/desk",
   },
   {
     icon: "📖",
-    title: "영양제 가이드",
+    title: "영양제 상식",
     description: "라벨 읽는 법부터 먹는 때까지 정리했어요",
     href: "/guide",
   },
-  {
-    icon: "⚠️",
-    title: "같이 먹으면 안 되는 조합",
-    description: "영양제와 약의 궁합을 알려드려요",
-    href: "/guide/supplement-drug-interactions",
-  },
 ];
+// 검색은 모든 페이지 상단에 검색창이 있어 메뉴에서 뺐다.
 
 // 푸터에 두는 사이트 정보 링크
 export const INFO_LINKS = [

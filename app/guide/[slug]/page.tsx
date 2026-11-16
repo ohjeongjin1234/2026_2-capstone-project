@@ -39,7 +39,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-8 sm:pt-14">
       <nav aria-label="위치" className="text-sm text-ink-soft">
         <Link href="/guide" className="hover:text-brand hover:underline">
-          영양제 가이드
+          영양제 상식
         </Link>
       </nav>
 

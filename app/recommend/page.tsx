@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RecommendHowItWorks from "@/components/RecommendHowItWorks";
 import RecommendSurvey from "@/components/RecommendSurvey";
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export default function RecommendPage() {
   return (
     <main className="flex flex-1 flex-col">
       <RecommendSurvey />
+      <RecommendHowItWorks />
     </main>
   );
 }

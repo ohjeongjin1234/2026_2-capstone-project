@@ -41,7 +41,7 @@ export default function AboutPage() {
             </>,
             <>
               <Link href="/guide" className={linkClass}>
-                영양제 가이드
+                영양제 상식
               </Link>
               : 라벨 읽는 법, 함께 먹으면 안 되는 조합처럼 알아두면 좋은 내용을 글로 정리했어요.
             </>,
@@ -53,9 +53,9 @@ export default function AboutPage() {
             </>,
             <>
               <Link href="/desk" className={linkClass}>
-                3D 영양제 책상
+                어디에 좋을까?
               </Link>
-              : 병을 직접 열어 알약 모양을 보며 영양제 정보를 살펴볼 수 있어요.
+              : 3D 책상에서 영양제 병을 열어 알약을 먹어 보면, 몸의 어디에 도움이 되는지 그림으로 보여드려요.
             </>,
           ]}
         />
