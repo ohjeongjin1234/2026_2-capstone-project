@@ -5,7 +5,7 @@ import { getAllSupplements } from "@/lib/supplement-db";
 
 export const metadata: Metadata = {
   title: "영양제 책상",
-  description: "책상 위 영양제 병을 하나 골라 뚜껑을 열면, 안에 든 알약과 영양제 정보를 보여드려요.",
+  description: "책상 위 영양제 병을 골라 뚜껑을 열고 알약을 먹어 보면, 그 영양제가 몸의 어디에 도움이 되는지 그림으로 보여드려요.",
   alternates: { canonical: "/desk" },
 };
 
@@ -21,8 +21,8 @@ export default async function DeskPage() {
           </Link>
           <h1 className="text-4xl font-bold tracking-tight text-foreground">영양제 책상</h1>
           <p className="-mt-2 text-xl leading-9 text-ink-soft">
-            내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 보면 어떤 알약인지,
-            어떻게 먹으면 좋은지 알려드려요.
+            내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 먹어 보면
+            몸의 어디에 도움이 되는지 그림으로 보여드려요.
           </p>
         </div>
       </section>

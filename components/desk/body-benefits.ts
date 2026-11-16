@@ -1,0 +1,91 @@
+// 영양제 책상에서 "몸의 어디에 도움이 되는지"를 그림으로 보여줄 때 쓰는 데이터.
+// 문구는 식약처가 인정한 기능성 범위 안에서 짧게 쓴다.
+
+export type BodyArea =
+  | "brain"
+  | "eyes"
+  | "skin"
+  | "blood"
+  | "liver"
+  | "gut"
+  | "womb"
+  | "bones"
+  | "muscle"
+  | "immunity"
+  | "energy";
+
+export const AREA_LABEL: Record<BodyArea, string> = {
+  brain: "뇌·신경",
+  eyes: "눈",
+  skin: "피부",
+  blood: "혈액·혈관",
+  liver: "간",
+  gut: "장",
+  womb: "태아 발달",
+  bones: "뼈·치아",
+  muscle: "근육",
+  immunity: "면역",
+  energy: "활력",
+};
+
+export type BodyBenefit = { area: BodyArea; text: string };
+
+// 결과 카드 위쪽에 보여주는 한두 문장짜리 소개
+export const BLURB: Record<string, string> = {
+  multivitamin: "여러 비타민과 미네랄을 한 알에 담았어요. 식사가 불규칙할 때 기본을 채워 주는 영양제예요.",
+  "vitamin-b": "먹은 음식을 에너지로 바꾸는 데 쓰이는 비타민 8가지예요. 물에 녹아 몸에 쌓이지 않아 매일 챙겨야 해요.",
+  "vitamin-d": "햇빛을 받으면 피부에서 만들어지는 비타민이에요. 실내 생활이 길면 부족해지기 쉬워요.",
+  calcium: "뼈와 치아를 이루는 미네랄이에요. 한 번에 500mg 이하로 나눠 먹는 게 좋아요.",
+  omega3: "등푸른생선에 많은 지방산(EPA·DHA)이에요. 생선을 잘 안 먹는다면 챙겨볼 만해요.",
+  lutein: "눈의 황반에 모이는 노란 색소 성분이에요. 몸에서 만들지 못해 먹어서 채워야 해요.",
+  probiotics: "장에 사는 이로운 균이에요. 꾸준히 먹어야 효과가 이어져요.",
+  magnesium: "300가지가 넘는 몸속 작용에 쓰이는 미네랄이에요. 많이 먹으면 설사를 할 수 있어 나눠 먹어요.",
+  "vitamin-c": "몸에서 만들지 못해 꼭 먹어야 하는 비타민이에요. 채소와 과일에 많아요.",
+  zinc: "아주 적은 양으로 많은 일을 하는 미네랄이에요. 많이 먹을수록 좋은 건 아니에요.",
+  collagen: "피부를 이루는 단백질을 잘게 쪼개 흡수되기 쉽게 만든 원료예요. 제품마다 인정받은 기능이 달라요.",
+  "milk-thistle": "엉겅퀴 씨앗에서 뽑은 실리마린 성분이에요. 술을 마셔도 된다는 뜻은 아니에요.",
+  iron: "산소를 나르는 혈액을 만드는 미네랄이에요. 검사 없이 오래 먹지는 마세요.",
+  folate: "세포를 만드는 데 필요한 비타민B의 하나예요. 임신을 계획한다면 미리 챙겨야 해요.",
+};
+
+export const BODY_BENEFITS: Record<string, BodyBenefit[]> = {
+  multivitamin: [
+    { area: "energy", text: "에너지를 만드는 데 필요한 비타민·미네랄을 고루 보충해요." },
+    { area: "immunity", text: "정상적인 면역 기능에 필요해요." },
+  ],
+  "vitamin-b": [
+    { area: "energy", text: "탄수화물·단백질·지방에서 에너지를 만드는 데 필요해요." },
+    { area: "brain", text: "신경이 제 기능을 하는 데 필요해요." },
+  ],
+  "vitamin-d": [
+    { area: "bones", text: "칼슘과 인의 흡수를 도와 뼈를 튼튼하게 유지해요." },
+    { area: "immunity", text: "정상적인 면역 기능에 필요해요." },
+  ],
+  calcium: [{ area: "bones", text: "뼈와 치아를 만들고, 골다공증 발생 위험 감소에 도움을 줘요." }],
+  omega3: [
+    { area: "blood", text: "혈중 중성지방 개선과 혈행 개선에 도움을 줘요." },
+    { area: "eyes", text: "건조한 눈 개선에 도움을 줘요." },
+  ],
+  lutein: [{ area: "eyes", text: "노화로 줄어들 수 있는 황반 색소 밀도를 유지해 줘요." }],
+  probiotics: [{ area: "gut", text: "유익균은 늘리고 유해균은 줄여 배변 활동을 원활하게 해요." }],
+  magnesium: [
+    { area: "energy", text: "몸이 에너지를 이용하는 데 필요해요." },
+    { area: "muscle", text: "근육 기능 유지에 필요해요." },
+    { area: "brain", text: "신경 기능 유지에 필요해요." },
+  ],
+  "vitamin-c": [
+    { area: "skin", text: "피부를 이루는 결합조직(콜라겐) 형성에 필요해요." },
+    { area: "blood", text: "철분 흡수를 도와요." },
+  ],
+  zinc: [{ area: "immunity", text: "정상적인 면역 기능과 세포 분열에 필요해요." }],
+  collagen: [{ area: "skin", text: "피부 보습과 자외선으로부터 피부 건강 유지에 도움을 줘요." }],
+  "milk-thistle": [{ area: "liver", text: "간 건강에 도움을 줄 수 있어요." }],
+  iron: [
+    { area: "blood", text: "산소를 실어 나르는 혈액을 만드는 데 필요해요." },
+    { area: "energy", text: "에너지 생성에 필요해요." },
+  ],
+  folate: [
+    { area: "womb", text: "태아의 신경관이 정상적으로 발달하는 데 필요해요." },
+    { area: "blood", text: "세포와 혈액을 만드는 데 필요해요." },
+  ],
+};

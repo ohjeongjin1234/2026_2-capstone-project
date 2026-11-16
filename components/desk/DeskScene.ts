@@ -7,7 +7,7 @@ import type { BottleStyle, PillShape } from "./bottle-styles";
 // React와 분리된 순수 Three.js 코드이고, 상태가 바뀔 때마다 콜백으로 화면(UI)에 알린다.
 // 단위는 미터. 책상 윗면이 y=0이고, 카메라는 책상 앞(+z)에 앉은 눈높이에 있다.
 
-export type DeskStage = "desk" | "held" | "opened" | "poured";
+export type DeskStage = "desk" | "held" | "opened" | "poured" | "eaten";
 export type DeskBottle = { id: string; name: string; look: BottleStyle };
 
 type Callbacks = {
@@ -882,7 +882,7 @@ export class DeskScene {
     }
 
     if (this.held && !this.busy) {
-      const pose = this.stage === "poured" ? this.restPose() : this.holdPose();
+      const pose = this.stage === "poured" || this.stage === "eaten" ? this.restPose() : this.holdPose();
       this.held.group.position.copy(pose.position);
       this.held.group.quaternion.copy(pose.quaternion);
       this.hand.position.copy(this.handPose(this.hand.visible).position);
@@ -1039,6 +1039,50 @@ export class DeskScene {
     this.setBusy(false);
   }
 
+  // 손바닥의 알약을 입으로 가져가 먹는다. 손이 화면 앞쪽(카메라 = 눈 바로 아래 입)으로 올라온 뒤 알약이 사라진다.
+  async eat() {
+    if (this.busy || this.stage !== "poured" || this.pills.length === 0) return;
+    this.setBusy(true);
+
+    const from = this.hand.position.clone();
+    const fromQ = this.hand.quaternion.clone();
+    const mouth = new THREE.Vector3(0.01, -0.075, -0.17);
+    const mouthQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(1.15, 0.05, 0.02));
+    await this.tween(750, (t) => {
+      const e = easeInOut(t);
+      this.hand.position.lerpVectors(from, mouth, e);
+      this.hand.quaternion.slerpQuaternions(fromQ, mouthQ, e);
+    });
+
+    // 꿀꺽: 알약이 작아지며 사라진다
+    const pills = this.pills;
+    await this.tween(350, (t) => {
+      for (const pill of pills) pill.mesh.scale.setScalar(1 - easeInOut(t));
+    });
+    this.clearPills();
+
+    const downFrom = this.hand.position.clone();
+    const down = this.handPose(false);
+    await this.tween(550, (t) => {
+      const e = easeInOut(t);
+      this.hand.position.lerpVectors(downFrom, down.position, e);
+      this.hand.quaternion.slerpQuaternions(mouthQ, down.quaternion, e);
+    });
+    this.hand.visible = false;
+
+    this.setStage("eaten");
+    this.setBusy(false);
+  }
+
+  private clearPills() {
+    for (const pill of this.pills) {
+      this.hand.remove(pill.mesh);
+      pill.mesh.geometry.dispose();
+      (pill.mesh.material as THREE.Material).dispose();
+    }
+    this.pills = [];
+  }
+
   async putDown() {
     if (this.busy || !this.held) return;
     this.setBusy(true);
@@ -1060,12 +1104,7 @@ export class DeskScene {
         for (const pill of pills) pill.mesh.scale.setScalar(1 - t);
         this.hand.position.lerpVectors(handFrom, handTo, easeInOut(t));
       });
-      for (const pill of pills) {
-        this.hand.remove(pill.mesh);
-        pill.mesh.geometry.dispose();
-        (pill.mesh.material as THREE.Material).dispose();
-      }
-      this.pills = [];
+      this.clearPills();
       this.hand.visible = false;
     }
 
@@ -1271,7 +1310,10 @@ export class DeskScene {
 
     // 책상 위 병에 마우스를 올리면 살짝 들린다
     const hit = !this.busy && (this.stage === "desk" || this.held) ? this.hitTest() : null;
-    const clickable = hit && (this.stage === "desk" || (hit.id === this.held?.data.id && this.stage !== "poured"));
+    const clickable =
+      hit &&
+      (this.stage === "desk" ||
+        (hit.id === this.held?.data.id && (this.stage === "held" || this.stage === "opened")));
     this.renderer.domElement.style.cursor = clickable ? "pointer" : "default";
     this.setHover(this.stage === "desk" && hit ? hit.id : null);
     for (const bottle of this.bottles.values()) {

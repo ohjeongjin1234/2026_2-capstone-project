@@ -1,9 +1,12 @@
+import Link from "next/link";
 import type { Recommendation, SupplementInfo } from "@/lib/schema";
 
 type SupplementCardProps = {
   supplement: SupplementInfo & Partial<Pick<Recommendation, "reason" | "priority">>;
   // 추천 결과에서 몇 번째 추천인지. 검색·책상 화면에서는 없다.
   rank?: number;
+  // 영양제 상세 페이지 주소. 있으면 카드 아래에 '자세히 보기' 링크를 보여준다.
+  href?: string;
 };
 
 const PRIORITY_LABEL = {
@@ -11,7 +14,7 @@ const PRIORITY_LABEL = {
   medium: "필요하면 더해보세요",
 } as const;
 
-export default function SupplementCard({ supplement, rank }: SupplementCardProps) {
+export default function SupplementCard({ supplement, rank, href }: SupplementCardProps) {
   return (
     <article className="flex flex-col gap-5 rounded-3xl border border-line/80 bg-white p-6 sm:p-7">
       <header className="flex items-start gap-4">
@@ -89,6 +92,12 @@ export default function SupplementCard({ supplement, rank }: SupplementCardProps
             ))}
           </ul>
         </section>
+      )}
+
+      {href && (
+        <Link href={href} className="self-start text-base font-semibold text-brand underline-offset-4 hover:underline">
+          {supplement.name} 자세히 보기 →
+        </Link>
       )}
     </article>
   );

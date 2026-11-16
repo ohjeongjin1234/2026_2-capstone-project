@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import SupplementCard from "@/components/SupplementCard";
+import BodyBenefitMap from "./BodyBenefitMap";
 import type { SupplementRecord } from "@/lib/supplement-db";
 import { PILL_LABEL, getBottleStyle } from "./bottle-styles";
 import type { DeskScene, DeskStage } from "./DeskScene";
@@ -82,12 +82,16 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
       case "opened":
         return "뚜껑을 열었어요. 병을 눌러 손바닥에 털어보세요.";
       case "poured":
-        return `손바닥에 알약이 나왔어요! (${PILL_LABEL[look!.pill]})`;
+        return `손바닥에 알약이 나왔어요! (${PILL_LABEL[look!.pill]}) 먹어볼까요?`;
+      case "eaten":
+        return `꿀꺽! ${shortName(selected!.name)}, 몸 어디로 갈까요?`;
     }
   })();
 
-  const info = selected && (stage === "poured" || stage === "unsupported") && (
-    <SupplementCard supplement={selected} />
+  // 먹은 뒤(3D가 안 되는 기기에서는 목록에서 고른 뒤) 몸 그림 결과를 보여준다.
+  const revealed = stage === "eaten" || stage === "unsupported" ? selected : null;
+  const info = revealed && (
+    <BodyBenefitMap key={revealed.id} supplement={revealed} name={shortName(revealed.name)} />
   );
 
   return (
@@ -118,9 +122,9 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
           </div>
         )}
 
-        {/* 넓은 화면에서는 3D 장면 오른쪽에 정보 카드를 띄운다 */}
-        {info && stage === "poured" && (
-          <div className="absolute inset-y-4 right-4 hidden w-[440px] motion-safe:animate-[desk-info_0.5s_ease_both] overflow-y-auto rounded-[2rem] lg:block">
+        {/* 먹고 나면 3D 장면 위에 몸 그림을 띄운다. 넓은 화면은 오른쪽, 좁은 화면은 아래쪽. */}
+        {info && stage === "eaten" && (
+          <div className="no-scrollbar absolute inset-x-3 bottom-3 max-h-[calc(100%-5.5rem)] motion-safe:animate-[banner-in_0.5s_ease_both] overflow-y-auto rounded-[2rem] lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-auto lg:w-[420px] lg:motion-safe:animate-[desk-info_0.5s_ease_both]">
             {info}
           </div>
         )}
@@ -138,7 +142,12 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
           </ActionButton>
         )}
         {stage === "poured" && (
-          <ActionButton primary disabled={busy} onClick={() => void scene.current?.putDown()}>
+          <ActionButton primary disabled={busy} onClick={() => void scene.current?.eat()}>
+            먹기
+          </ActionButton>
+        )}
+        {(stage === "poured" || stage === "eaten") && (
+          <ActionButton primary={stage === "eaten"} disabled={busy} onClick={() => void scene.current?.putDown()}>
             다른 영양제 고르기
           </ActionButton>
         )}
@@ -149,8 +158,8 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
         )}
       </div>
 
-      {/* 좁은 화면에서는 장면 아래에 정보 카드를 보여준다 */}
-      {info && <div className={stage === "poured" ? "lg:hidden" : ""}>{info}</div>}
+      {/* 3D를 쓸 수 없는 기기에서는 목록 위에 결과를 보여준다 */}
+      {info && stage === "unsupported" && info}
 
       <section aria-labelledby="desk-list-title" className="flex flex-col gap-3">
         <h2 id="desk-list-title" className="text-xl font-bold text-foreground">

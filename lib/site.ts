@@ -25,6 +25,12 @@ export const SERVICES: Service[] = [
     href: "/desk",
   },
   {
+    icon: "💊",
+    title: "영양제 백과",
+    description: "영양제별 효능, 섭취량, 주의사항을 정리했어요",
+    href: "/supplements",
+  },
+  {
     icon: "🔍",
     title: "영양제 찾기",
     description: "영양제 이름이나 고민으로 찾아보세요",

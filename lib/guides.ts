@@ -21,10 +21,10 @@ export type Guide = {
   next: { href: string; label: string };
 };
 
-const KDRI = "보건복지부·한국영양학회, 「2020 한국인 영양소 섭취기준」";
-const MFDS_STANDARD = "식품의약품안전처, 「건강기능식품의 기준 및 규격」 (기능성 원료별 1일 섭취량과 기능성 내용)";
-const MFDS_LABEL = "식품의약품안전처, 「건강기능식품의 표시기준」";
-const FOODSAFETY = "식품안전나라 건강기능식품 정보 (foodsafetykorea.go.kr)";
+export const KDRI = "보건복지부·한국영양학회, 「2020 한국인 영양소 섭취기준」";
+export const MFDS_STANDARD = "식품의약품안전처, 「건강기능식품의 기준 및 규격」 (기능성 원료별 1일 섭취량과 기능성 내용)";
+export const MFDS_LABEL = "식품의약품안전처, 「건강기능식품의 표시기준」";
+export const FOODSAFETY = "식품안전나라 건강기능식품 정보 (foodsafetykorea.go.kr)";
 
 export const GUIDES: Guide[] = [
   {

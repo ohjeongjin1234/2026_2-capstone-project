@@ -320,3 +320,7 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
     lifestyleTips: lifestyleTips.length > 0 ? lifestyleTips : ["물을 충분히 마시고, 잠을 7시간 정도 자는 것이 기본이에요."],
   };
 }
+
+export async function getSupplement(id: string): Promise<SupplementRecord | undefined> {
+  return SAMPLE_SUPPLEMENTS.find((supplement) => supplement.id === id);
+}

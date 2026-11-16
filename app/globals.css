@@ -89,6 +89,13 @@ body {
   }
 }
 
+/* 영양제 책상의 몸 그림에서 도움이 되는 부위가 숨 쉬듯 빛난다 */
+@keyframes body-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

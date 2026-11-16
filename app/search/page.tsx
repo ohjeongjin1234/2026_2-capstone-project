@@ -4,10 +4,16 @@ import SearchForm from "@/components/SearchForm";
 import SupplementCard from "@/components/SupplementCard";
 import { POPULAR_KEYWORDS, searchSupplements } from "@/lib/supplement-db";
 
-export const metadata: Metadata = {
-  title: "영양제 찾기",
-  alternates: { canonical: "/search" },
-};
+export async function generateMetadata(props: PageProps<"/search">): Promise<Metadata> {
+  const { q } = await props.searchParams;
+  return {
+    title: "영양제 찾기",
+    description: "영양제 이름이나 피로, 눈 건강 같은 건강 고민으로 효능, 하루 섭취량, 주의사항을 찾아보세요.",
+    alternates: { canonical: "/search" },
+    // 검색어가 붙은 결과 페이지는 상세 페이지와 내용이 겹치므로 색인하지 않는다.
+    ...(q ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default async function SearchPage(props: PageProps<"/search">) {
   const { q } = await props.searchParams;
@@ -60,7 +66,7 @@ export default async function SearchPage(props: PageProps<"/search">) {
 
         <div className="flex flex-col gap-6">
           {results.map((supplement) => (
-            <SupplementCard key={supplement.id} supplement={supplement} />
+            <SupplementCard key={supplement.id} supplement={supplement} href={`/supplements/${supplement.id}`} />
           ))}
         </div>
       </div>

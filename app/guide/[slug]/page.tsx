@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Disclaimer from "@/components/Disclaimer";
 import { GUIDES, formatDate, getGuide, type GuideBlock } from "@/lib/guides";
+import { getAllSupplements } from "@/lib/supplement-db";
+import { getSupplementDetail } from "@/lib/supplement-details";
 
 // 가이드 글은 빌드할 때 모두 만들어 두고, 목록에 없는 주소는 404로 보낸다.
 export const dynamicParams = false;
@@ -29,6 +31,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!guide) notFound();
 
   const others = GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 3);
+  // 이 글을 '함께 읽어보세요'로 연결해 둔 영양제 상세 페이지
+  const allSupplements = await getAllSupplements();
+  const relatedSupplements = allSupplements.filter((s) => getSupplementDetail(s.id)?.guides.includes(guide.slug));
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-8 sm:pt-14">
@@ -81,6 +86,26 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           </Link>
         </footer>
       </article>
+
+      {relatedSupplements.length > 0 && (
+        <aside aria-labelledby="related-supplements" className="mt-16">
+          <h2 id="related-supplements" className="text-lg font-bold">
+            이 글에 나온 영양제 자세히 보기
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {relatedSupplements.map((s) => (
+              <li key={s.id}>
+                <Link
+                  href={`/supplements/${s.id}`}
+                  className="block rounded-full border border-line bg-white px-4 py-2 font-semibold hover:border-brand hover:text-brand"
+                >
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
 
       <aside aria-labelledby="more-guides" className="mt-16">
         <h2 id="more-guides" className="text-lg font-bold">
