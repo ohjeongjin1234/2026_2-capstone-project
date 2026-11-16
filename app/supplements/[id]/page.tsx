@@ -27,7 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     title,
     description: detail.summary,
     alternates: { canonical: `/supplements/${id}` },
-    openGraph: { type: "article", title, description: detail.summary, modifiedTime: detail.updated },
+    // 자체 openGraph를 지정하면 app/opengraph-image가 상속되지 않으므로 공유 이미지를 직접 넣는다.
+    openGraph: { type: "article", title, description: detail.summary, modifiedTime: detail.updated, images: "/opengraph-image" },
+    twitter: { card: "summary_large_image", images: "/opengraph-image" },
   };
 }
 
@@ -93,7 +95,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <nav aria-label="위치" className="text-sm text-ink-soft">
-        <Link href="/supplements" className="hover:text-brand hover:underline">
+        <Link href="/supplements" className="-my-3.5 inline-block py-3.5 hover:text-brand hover:underline">
           영양제 백과
         </Link>
         <span aria-hidden> › </span>

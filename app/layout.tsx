@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
+  // 공유 미리보기를 작은 썸네일 대신 큰 이미지로 보여준다. 이미지는 app/opengraph-image.tsx.
+  twitter: { card: "summary_large_image" },
 };
 
 // 구글 검색 결과에 "nutrivida.kr" 대신 사이트 이름이 뜨도록 알려준다.
@@ -47,9 +49,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="flex min-h-full flex-col">
+        {/* 키보드·화면 낭독기 사용자가 헤더를 건너뛰고 바로 본문으로 갈 수 있게 한다. 포커스될 때만 보인다. */}
+        <a
+          href="#main-content"
+          className="sr-only rounded-xl bg-brand px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+        >
+          본문으로 바로가기
+        </a>
         <SiteHeader />
 
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </div>
 
         <footer className="mt-24 border-t border-line bg-surface">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 text-ink-soft md:flex-row md:justify-between">

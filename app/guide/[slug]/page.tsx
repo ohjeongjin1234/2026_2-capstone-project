@@ -21,7 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: guide.title,
     description: guide.summary,
     alternates: { canonical: `/guide/${guide.slug}` },
-    openGraph: { type: "article", title: guide.title, description: guide.summary, modifiedTime: guide.updated },
+    // 자체 openGraph를 지정하면 app/opengraph-image가 상속되지 않으므로 공유 이미지를 직접 넣는다.
+    openGraph: {
+      type: "article",
+      title: guide.title,
+      description: guide.summary,
+      modifiedTime: guide.updated,
+      images: "/opengraph-image",
+    },
+    twitter: { card: "summary_large_image", images: "/opengraph-image" },
   };
 }
 
@@ -38,7 +46,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-8 sm:pt-14">
       <nav aria-label="위치" className="text-sm text-ink-soft">
-        <Link href="/guide" className="hover:text-brand hover:underline">
+        <Link href="/guide" className="-my-3.5 inline-block py-3.5 hover:text-brand hover:underline">
           영양제 상식
         </Link>
       </nav>
