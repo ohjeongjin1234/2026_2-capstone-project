@@ -57,19 +57,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="text-xl font-bold tracking-tight text-foreground">
                 nutri<span className="text-accent-bright">vida</span>
               </span>
-              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] font-medium">
+              <ul className="flex flex-wrap gap-x-5 text-base font-medium">
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="hover:text-foreground">
+                    <Link href={link.href} className="inline-flex min-h-11 items-center hover:text-foreground">
                       {link.title}
                     </Link>
                   </li>
                 ))}
               </ul>
-              <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.85rem]">
+              <ul className="flex flex-wrap gap-x-5 text-sm">
                 {INFO_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className={link.href === "/privacy" ? "font-semibold text-foreground hover:underline" : "hover:text-foreground"}>
+                    <Link
+                      href={link.href}
+                      className={`inline-flex min-h-11 items-center ${link.href === "/privacy" ? "font-semibold text-foreground hover:underline" : "hover:text-foreground"}`}
+                    >
                       {link.title}
                     </Link>
                   </li>
