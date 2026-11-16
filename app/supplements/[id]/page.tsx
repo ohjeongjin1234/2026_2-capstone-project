@@ -120,7 +120,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
 
         <div className="flex flex-col gap-10 pt-8">
           <section className="flex flex-col gap-4">
-            <h2 className={h2Class}>{supplement.name}은(는) 어떤 영양제인가요</h2>
+            <h2 className={h2Class}>{supplement.name}, 어떤 영양제인가요</h2>
             {detail.intro.map((text) => (
               <p key={text} className={pClass}>
                 {text}

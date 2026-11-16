@@ -39,12 +39,23 @@ export default function SiteHeader() {
         >
           무료 추천받기
         </Link>
+        {/* 모바일에서는 헤더 검색창이 숨겨지므로 검색 페이지로 가는 돋보기 버튼을 대신 보여준다. */}
+        <Link
+          href="/search"
+          aria-label="영양제 검색"
+          className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-surface sm:ml-0 md:hidden"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-6" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+          </svg>
+        </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="전체 메뉴 열기"
           aria-expanded={open}
-          className="-mr-2 ml-auto flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface sm:ml-0"
+          className="-mr-2 -ml-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-surface md:ml-0"
         >
           <svg viewBox="0 0 24 24" aria-hidden className="size-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M4 6h16M4 12h16M4 18h16" />

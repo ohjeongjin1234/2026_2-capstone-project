@@ -181,6 +181,24 @@ function normalize(text: string) {
   return text.toLowerCase().replace(/\s+/g, "");
 }
 
+// 사람들이 건강 고민을 말할 때 쓰는 일상어. "잠이 안 와요", "피곤해요"처럼 검색해도 해당 고민의 영양제가 나오게 한다.
+const CONCERN_KEYWORDS: Record<ConcernId, string[]> = {
+  fatigue: ["피곤", "피로", "활력", "기운", "에너지", "무기력", "지침", "나른"],
+  immunity: ["면역", "감기", "잔병"],
+  eyes: ["눈", "시력", "침침", "안구", "황반"],
+  bones: ["뼈", "관절", "골다공증", "무릎", "골밀도"],
+  gut: ["장", "변비", "소화", "배변", "설사", "더부룩"],
+  sleep: ["잠", "잠이", "잠을", "못자", "불면", "수면", "숙면", "스트레스", "긴장", "예민", "불안"],
+  blood: ["혈행", "혈관", "혈액순환", "콜레스테롤", "중성지방"],
+  skin: ["피부", "주름", "탄력", "보습", "건조"],
+  liver: ["간", "음주", "술", "숙취"],
+};
+
+// 검색어가 일상어의 일부이거나("피" → 피곤), 두 글자 이상 일상어가 검색 문장에 들어 있으면 찾는다("잠이 안 와요" → 잠이).
+// 한 글자 일상어(잠, 눈, 장, 간 등)는 "간식", "장미"처럼 엉뚱한 단어에 걸리지 않도록 정확히 같을 때만 찾는다.
+const matchesConcern = (q: string, id: ConcernId) =>
+  CONCERN_KEYWORDS[id].some((word) => word.includes(q) || (word.length >= 2 && q.includes(word)));
+
 export async function searchSupplements(query: string): Promise<SupplementRecord[]> {
   const q = normalize(query);
   if (!q) return [];
@@ -188,10 +206,11 @@ export async function searchSupplements(query: string): Promise<SupplementRecord
   const concernLabels = (record: SupplementRecord) =>
     record.concerns.map((id) => CONCERNS.find((c) => c.id === id)!.label);
 
-  return SAMPLE_SUPPLEMENTS.filter((supplement) =>
-    [supplement.name, supplement.category, ...supplement.effects, ...concernLabels(supplement)].some(
-      (field) => normalize(field).includes(q),
-    ),
+  return SAMPLE_SUPPLEMENTS.filter(
+    (supplement) =>
+      [supplement.name, supplement.category, ...supplement.effects, ...concernLabels(supplement)].some((field) =>
+        normalize(field).includes(q),
+      ) || supplement.concerns.some((id) => matchesConcern(q, id)),
   );
 }
 
