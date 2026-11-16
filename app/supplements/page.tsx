@@ -52,7 +52,7 @@ export default async function SupplementListPage() {
                     <li key={s.id}>
                       <Link
                         href={`/supplements/${s.id}`}
-                        className="block rounded-full border border-line bg-white px-4 py-1.5 text-[0.95rem] font-semibold hover:border-brand hover:text-brand"
+                        className="flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-base font-semibold hover:border-brand hover:text-brand"
                       >
                         {s.name}
                       </Link>
