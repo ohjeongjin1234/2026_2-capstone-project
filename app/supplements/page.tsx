@@ -32,7 +32,7 @@ export default async function SupplementListPage() {
                   {supplement.category}
                 </span>
               </div>
-              <p className="text-[0.95rem] leading-7 text-ink-soft">{getSupplementDetail(supplement.id)!.summary}</p>
+              <p className="text-base leading-7 text-ink-soft">{getSupplementDetail(supplement.id)!.summary}</p>
             </Link>
           </li>
         ))}
