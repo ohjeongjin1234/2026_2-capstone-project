@@ -37,13 +37,13 @@ export default async function Home() {
         <div className="mt-7 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
           <Link
             href="/recommend"
-            className="flex h-14 flex-1 items-center justify-center gap-1 rounded-2xl bg-brand text-lg font-bold text-white hover:bg-brand-dark"
+            className="flex h-14 items-center sm:flex-1 justify-center gap-1 rounded-2xl bg-brand text-lg font-bold text-white hover:bg-brand-dark"
           >
             나에게 딱 맞는 영양제 찾기 <span aria-hidden>›</span>
           </Link>
           <Link
             href="/search"
-            className="flex h-14 flex-1 items-center justify-center gap-1 rounded-2xl border-2 border-brand-bright bg-white text-lg font-bold text-brand hover:bg-mint"
+            className="flex h-14 items-center sm:flex-1 justify-center gap-1 rounded-2xl border-2 border-brand-bright bg-white text-lg font-bold text-brand hover:bg-mint"
           >
             직접 검색하기 <span aria-hidden>›</span>
           </Link>
