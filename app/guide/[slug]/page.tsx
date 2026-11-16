@@ -48,7 +48,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <h1 className="text-[1.9rem] leading-snug font-bold tracking-tight sm:text-[2.2rem]">{guide.title}</h1>
           <p className="mt-4 text-[1.05rem] leading-8 text-ink-soft">{guide.summary}</p>
           <p className="mt-5 text-sm text-ink-soft/80">
-            글 NutriVida <span aria-hidden>|</span> {formatDate(guide.updated)} 수정 <span aria-hidden>|</span>{" "}
+            글 nutrivida <span aria-hidden>|</span> {formatDate(guide.updated)} 수정 <span aria-hidden>|</span>{" "}
             {guide.minutes}분 읽기
           </p>
         </header>

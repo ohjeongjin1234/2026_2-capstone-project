@@ -1,4 +1,4 @@
-export const SITE_NAME = "NutriVida 뉴트리비다";
+export const SITE_NAME = "nutrivida 뉴트리비다";
 
 export const SITE_DESCRIPTION =
   "나이와 건강 고민에 맞는 영양제 추천부터 영양제 정보, 함께 먹으면 안 되는 조합까지 쉽고 크게 안내합니다.";

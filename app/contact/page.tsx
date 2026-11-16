@@ -5,7 +5,7 @@ import { OPERATOR } from "@/lib/operator";
 
 export const metadata: Metadata = {
   title: "문의하기",
-  description: "NutriVida에 대한 문의, 잘못된 정보 제보, 제휴 문의는 이메일로 보내주세요.",
+  description: "nutrivida에 대한 문의, 잘못된 정보 제보, 제휴 문의는 이메일로 보내주세요.",
   alternates: { canonical: "/contact" },
 };
 
@@ -16,7 +16,7 @@ export default function ContactPage() {
         <p className="font-bold">{OPERATOR.email}</p>
         <div>
           <a
-            href={`mailto:${OPERATOR.email}?subject=${encodeURIComponent("[NutriVida 문의] ")}`}
+            href={`mailto:${OPERATOR.email}?subject=${encodeURIComponent("[nutrivida 문의] ")}`}
             className="inline-flex h-12 items-center rounded-full bg-brand px-6 text-base font-semibold text-white hover:bg-brand-dark"
           >
             메일 보내기

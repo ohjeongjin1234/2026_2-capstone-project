@@ -4,7 +4,7 @@ import { OPERATOR } from "@/lib/operator";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",
-  description: "NutriVida가 어떤 정보를 어떻게 처리하는지, 광고 쿠키와 AI 추천에 쓰이는 정보에 대해 안내합니다.",
+  description: "nutrivida가 어떤 정보를 어떻게 처리하는지, 광고 쿠키와 AI 추천에 쓰이는 정보에 대해 안내합니다.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
   return (
     <ProsePage
       title="개인정보처리방침"
-      lead={`NutriVida(${OPERATOR.site}, 이하 ‘사이트’)는 이용자의 개인정보를 소중히 다루며, 꼭 필요한 정보만 최소한으로 처리합니다. 이 방침은 ${EFFECTIVE_DATE}부터 적용됩니다.`}
+      lead={`nutrivida(${OPERATOR.site}, 이하 ‘사이트’)는 이용자의 개인정보를 소중히 다루며, 꼭 필요한 정보만 최소한으로 처리합니다. 이 방침은 ${EFFECTIVE_DATE}부터 적용됩니다.`}
     >
       <ProseSection title="1. 회원가입과 저장하는 개인정보">
         <p>사이트에는 회원가입 기능이 없으며, 이름·연락처 같은 개인정보를 입력받아 저장하지 않습니다.</p>

@@ -24,7 +24,7 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-white">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5">
-        <Link href="/" aria-label="NutriVida 처음 화면" className="flex shrink-0 items-center gap-1.5">
+        <Link href="/" aria-label="nutrivida 처음 화면" className="flex shrink-0 items-center gap-1.5">
           <LogoMark className="size-7" />
           <span className="text-xl font-bold tracking-tight text-brand-bright">
             nutri<span className="text-accent-bright">vida</span>
@@ -64,7 +64,7 @@ export default function SiteHeader() {
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-xl font-bold">
                 <LogoMark className="size-8" />
-                Nutri<span className="-ml-2 text-accent-bright">Vida</span>
+                nutri<span className="-ml-2 text-accent-bright">vida</span>
               </span>
               <button
                 type="button"

@@ -114,7 +114,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
             </ul>
           )}
           <p className="mt-5 text-sm text-ink-soft/80">
-            글 NutriVida <span aria-hidden>|</span> {formatDate(detail.updated)} 수정
+            글 nutrivida <span aria-hidden>|</span> {formatDate(detail.updated)} 수정
           </p>
         </header>
 

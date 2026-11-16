@@ -5,7 +5,7 @@ import { OPERATOR } from "@/lib/operator";
 
 export const metadata: Metadata = {
   title: "소개",
-  description: "NutriVida(뉴트리비다)가 어떤 서비스인지, 누가 만들고 어떤 기준으로 정보를 정리하는지 소개합니다.",
+  description: "nutrivida(뉴트리비다)가 어떤 서비스인지, 누가 만들고 어떤 기준으로 정보를 정리하는지 소개합니다.",
   alternates: { canonical: "/about" },
 };
 
@@ -14,8 +14,8 @@ const linkClass = "font-semibold text-brand underline-offset-4 hover:underline";
 export default function AboutPage() {
   return (
     <ProsePage
-      title="NutriVida를 소개합니다"
-      lead="NutriVida(뉴트리비다)는 ‘생명(Vida)을 위한 영양(Nutri)’이라는 뜻이에요. 영양제를 고를 때 무엇이 필요하고, 언제 어떻게 먹고, 무엇을 조심해야 하는지 쉽고 크게 알려드리는 서비스입니다."
+      title="nutrivida를 소개합니다"
+      lead="nutrivida(뉴트리비다)는 ‘생명(Vida)을 위한 영양(Nutri)’이라는 뜻이에요. 영양제를 고를 때 무엇이 필요하고, 언제 어떻게 먹고, 무엇을 조심해야 하는지 쉽고 크게 알려드리는 서비스입니다."
     >
       <ProseSection title="왜 만들었나요">
         <p>
@@ -23,7 +23,7 @@ export default function AboutPage() {
           되는지’는 알기 어려워요. 작은 글씨의 라벨을 읽기 힘든 부모님 세대에게는 더 그렇습니다.
         </p>
         <p>
-          NutriVida는 2026년 대학 캡스톤 프로젝트로 시작했어요. 가족이 먹는 영양제를 정리하다 보니 성분이 겹치거나 약과
+          nutrivida는 2026년 대학 캡스톤 프로젝트로 시작했어요. 가족이 먹는 영양제를 정리하다 보니 성분이 겹치거나 약과
           시간을 나눠 먹어야 하는 경우가 많았고, 이런 정보를 누구나 쉽게 확인할 수 있으면 좋겠다는 생각으로
           만들었습니다.
         </p>

@@ -17,7 +17,7 @@ export default function Logo() {
       <LogoMark />
       <span className="flex flex-col leading-none">
         <span className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Nutri<span className="text-accent">Vida</span>
+          nutri<span className="text-accent">vida</span>
         </span>
         <span className="mt-1 hidden text-xs font-bold text-ink-soft sm:block">뉴트리비다 · 맞춤 영양제</span>
       </span>

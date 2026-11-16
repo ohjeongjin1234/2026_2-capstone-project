@@ -11,6 +11,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: { default: `${SITE_NAME} | 맞춤 영양제 추천`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website" },
+};
+
+// 구글 검색 결과에 "nutrivida.kr" 대신 사이트 이름이 뜨도록 알려준다.
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "nutrivida",
+  alternateName: ["뉴트리비다", SITE_NAME],
+  url: getSiteUrl(),
 };
 
 // 저장된 글자 크기를 첫 화면이 그려지기 전에 적용한다 (새로고침 시 깜빡임 방지).
@@ -22,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <meta name="naver-site-verification" content="a49932589d1a66f44fc5960266f887cec16ebbfe" />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }} />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1111170610142684"
@@ -43,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 text-ink-soft md:flex-row md:justify-between">
             <div className="flex flex-col gap-3">
               <span className="text-xl font-bold tracking-tight text-foreground">
-                Nutri<span className="text-accent-bright">Vida</span>
+                nutri<span className="text-accent-bright">vida</span>
               </span>
               <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.9rem] font-medium">
                 {NAV_LINKS.map((link) => (
@@ -64,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 ))}
               </ul>
               <p className="text-[0.8rem] text-ink-soft/80">
-                © {new Date().getFullYear()} NutriVida <span aria-hidden>|</span> 운영 {OPERATOR.name}{" "}
+                © {new Date().getFullYear()} nutrivida <span aria-hidden>|</span> 운영 {OPERATOR.name}{" "}
                 <span aria-hidden>|</span> {OPERATOR.email}
               </p>
             </div>
