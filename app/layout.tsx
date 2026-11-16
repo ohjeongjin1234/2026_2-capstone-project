@@ -75,12 +75,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </li>
                 ))}
               </ul>
-              <p className="text-[0.8rem] text-ink-soft/80">
+              <p className="text-sm text-ink-soft">
                 © {new Date().getFullYear()} nutrivida <span aria-hidden>|</span> 운영 {OPERATOR.name}{" "}
                 <span aria-hidden>|</span> {OPERATOR.email}
               </p>
             </div>
-            <div className="flex max-w-md flex-col gap-2 text-[0.8rem] leading-6 [&_p]:text-ink-soft [&_strong]:text-foreground">
+            <div className="flex max-w-md flex-col gap-2 text-base [&_p]:text-ink-soft [&_strong]:text-foreground">
               <Disclaimer />
             </div>
           </div>
