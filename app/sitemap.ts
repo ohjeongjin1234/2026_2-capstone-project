@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_URL}/desk`, lastModified: PAGES_UPDATED, priority: 0.6 },
     { url: `${SITE_URL}/search`, lastModified: PAGES_UPDATED, priority: 0.5 },
-    ...["/about", "/contact", "/privacy"].map((path) => ({
+    ...["/about", "/contact", "/privacy", "/family"].map((path) => ({
       url: `${SITE_URL}${path}`,
       priority: 0.3,
     })),

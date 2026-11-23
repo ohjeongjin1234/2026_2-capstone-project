@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-const EFFECTIVE_DATE = "2026년 11월 10일";
+const EFFECTIVE_DATE = "2026년 11월 23일";
 
 export default function PrivacyPage() {
   return (
@@ -59,6 +59,14 @@ export default function PrivacyPage() {
           사이트를 호스팅하는 Vercel Inc.는 보안과 서비스 안정성을 위해 접속 IP 주소, 브라우저 종류, 요청 시각 같은 접속
           기록을 자동으로 처리할 수 있습니다. 사이트 운영자는 이 기록으로 이용자를 식별하지 않습니다.
         </p>
+        <p>Google 애널리틱스로 방문 기록을 모읍니다.</p>
+        <Bullets
+          items={[
+            "Google 애널리틱스는 쿠키를 사용해 방문한 페이지, 머문 시간, 기기·브라우저 종류 같은 이용 기록을 수집하며, 사이트 운영자는 이를 사이트 개선을 위한 통계로만 확인합니다.",
+            "수집된 정보는 Google의 개인정보처리방침(https://policies.google.com/privacy)에 따라 처리됩니다.",
+            "수집을 원하지 않으면 Google 애널리틱스 차단 부가기능(https://tools.google.com/dlpage/gaoptout)을 설치하거나 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다.",
+          ]}
+        />
       </ProseSection>
 
       <ProseSection title="6. 이메일 문의">

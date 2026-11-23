@@ -4,7 +4,7 @@ import Disclaimer from "@/components/Disclaimer";
 import SiteHeader from "@/components/SiteHeader";
 import { getSiteUrl } from "@/lib/site-url";
 import { OPERATOR } from "@/lib/operator";
-import { INFO_LINKS, NAV_LINKS, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { FAMILY_SITES, INFO_LINKS, NAV_LINKS, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -94,6 +94,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </li>
                 ))}
               </ul>
+              {/* 친구 사이트 목록. <details>는 접혀 있어도 링크가 HTML에 그대로 남는다. */}
+              <details className="text-sm">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold hover:text-foreground">
+                  FAMILY SITE
+                </summary>
+                <ul className="flex flex-wrap gap-x-5">
+                  {FAMILY_SITES.map((site) => (
+                    <li key={site.href}>
+                      <a
+                        href={site.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center hover:text-foreground"
+                      >
+                        {site.name}
+                        <span className="sr-only"> (새 탭에서 열림)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
               <p className="text-sm text-ink-soft">
                 © {new Date().getFullYear()} nutrivida <span aria-hidden>|</span> 운영 {OPERATOR.name}{" "}
                 <span aria-hidden>|</span> {OPERATOR.email}

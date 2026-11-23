@@ -44,6 +44,13 @@ export const INFO_LINKS = [
   { title: "소개", href: "/about" },
   { title: "문의하기", href: "/contact" },
   { title: "개인정보처리방침", href: "/privacy" },
+  { title: "FAMILY SITE", href: "/family" },
+] as const;
+
+// 친구 사이트. /family 페이지 카드와 푸터의 접이식 목록에 함께 쓴다.
+export const FAMILY_SITES = [
+  { name: "refrirecipe.kr", href: "https://refrirecipe.kr" },
+  { name: "oneclickai.co.kr", href: "https://oneclickai.co.kr" },
 ] as const;
 
 export const NAV_LINKS = SERVICES.filter((service): service is Service & { href: string } =>
