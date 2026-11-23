@@ -26,6 +26,9 @@ const WEBSITE_JSON_LD = {
   url: getSiteUrl(),
 };
 
+// Google 태그 (GTM-MMS3Z76V). dataLayer를 준비한다.
+const GOOGLE_TAG_SCRIPT = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());`;
+
 // 저장된 글자 크기를 첫 화면이 그려지기 전에 적용한다 (새로고침 시 깜빡임 방지).
 const TEXT_SIZE_SCRIPT = `(function(){try{if(localStorage.getItem("text-size")==="large")document.documentElement.setAttribute("data-text-size","large")}catch(e){}})()`;
 
@@ -34,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" data-text-size="normal" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <meta name="naver-site-verification" content="a49932589d1a66f44fc5960266f887cec16ebbfe" />
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MMS3Z76V" />
+        <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }} />
         <script
