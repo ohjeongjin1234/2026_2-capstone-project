@@ -22,8 +22,8 @@ export default function GuideListPage() {
           <li key={guide.slug} className="border-b border-line">
             <Link href={`/guide/${guide.slug}`} className="group flex flex-col gap-2 py-6">
               <h2 className="text-[1.2rem] leading-snug font-bold group-hover:text-brand">{guide.title}</h2>
-              <p className="text-[0.95rem] leading-7 text-ink-soft">{guide.summary}</p>
-              <p className="text-sm text-ink-soft/80">
+              <p className="text-base leading-7 text-ink-soft">{guide.summary}</p>
+              <p className="text-[0.95rem] text-ink-soft">
                 {guide.minutes}분 읽기 <span aria-hidden>|</span> {formatDate(guide.updated)} 수정
               </p>
             </Link>

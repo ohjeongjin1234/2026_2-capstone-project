@@ -28,7 +28,7 @@ export default async function SupplementListPage() {
             <Link href={`/supplements/${supplement.id}`} className="group flex flex-col gap-2 py-6">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-[1.2rem] leading-snug font-bold group-hover:text-brand">{supplement.name}</h2>
-                <span className="rounded-full bg-surface px-2.5 py-0.5 text-[0.8rem] font-medium text-ink-soft">
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-sm font-medium text-ink-soft">
                   {supplement.category}
                 </span>
               </div>

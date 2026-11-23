@@ -94,7 +94,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
     <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-8 sm:pt-14">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <nav aria-label="위치" className="text-sm text-ink-soft">
+      <nav aria-label="위치" className="text-[0.95rem] font-medium text-ink-soft">
         <Link href="/supplements" className="-my-3.5 inline-block py-3.5 hover:text-brand hover:underline">
           영양제 백과
         </Link>
@@ -115,7 +115,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
               ))}
             </ul>
           )}
-          <p className="mt-5 text-sm text-ink-soft/80">
+          <p className="mt-5 text-[0.95rem] text-ink-soft">
             글 nutrivida <span aria-hidden>|</span> {formatDate(detail.updated)} 수정
           </p>
         </header>
@@ -228,13 +228,13 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
         <footer className="mt-12 flex flex-col gap-6 border-t border-line pt-8">
           <div>
             <h2 className="text-base font-bold">참고한 자료</h2>
-            <ul className="mt-2 flex flex-col gap-1 text-sm leading-6 text-ink-soft">
+            <ul className="mt-2 flex flex-col gap-1 text-[0.95rem] leading-7 text-ink-soft">
               {detail.sources.map((source) => (
                 <li key={source}>{source}</li>
               ))}
             </ul>
           </div>
-          <div className="text-sm">
+          <div className="text-[0.95rem] leading-7">
             <Disclaimer />
           </div>
           <Link

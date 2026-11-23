@@ -16,7 +16,7 @@ export default function HeaderSearch({ className = "" }: { className?: string })
         name="q"
         type="search"
         placeholder="영양제 검색"
-        className="h-full min-w-0 flex-1 bg-transparent text-[0.9rem] text-foreground outline-none placeholder:text-ink-soft/60"
+        className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-ink-soft/80"
       />
       <button
         type="submit"

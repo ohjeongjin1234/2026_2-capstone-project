@@ -82,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </li>
                 ))}
               </ul>
-              <ul className="flex flex-wrap gap-x-5 text-sm">
+              <ul className="flex flex-wrap gap-x-5 text-[0.95rem]">
                 {INFO_LINKS.map((link) => (
                   <li key={link.href}>
                     <Link
@@ -95,9 +95,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 ))}
               </ul>
               {/* 친구 사이트 목록. <details>는 접혀 있어도 링크가 HTML에 그대로 남는다. */}
-              <details className="text-sm">
+              <details className="text-[0.95rem]">
                 <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold hover:text-foreground">
-                  FAMILY SITE
+                  친구 사이트 목록 펼치기
                 </summary>
                 <ul className="flex flex-wrap gap-x-5">
                   {FAMILY_SITES.map((site) => (

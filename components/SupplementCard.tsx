@@ -32,7 +32,7 @@ export default function SupplementCard({ supplement, rank, href }: SupplementCar
           <div className="flex flex-wrap gap-1.5">
             {supplement.priority && (
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${
                   supplement.priority === "high" ? "bg-mint text-brand" : "bg-surface text-ink-soft"
                 }`}
               >
@@ -40,7 +40,7 @@ export default function SupplementCard({ supplement, rank, href }: SupplementCar
               </span>
             )}
             {supplement.category && (
-              <span className="rounded-full bg-surface px-2.5 py-0.5 text-[0.8rem] font-medium text-ink-soft">
+              <span className="rounded-full bg-surface px-2.5 py-0.5 text-sm font-medium text-ink-soft">
                 {supplement.category}
               </span>
             )}

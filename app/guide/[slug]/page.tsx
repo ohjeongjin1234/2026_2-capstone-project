@@ -45,7 +45,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-8 sm:pt-14">
-      <nav aria-label="위치" className="text-sm text-ink-soft">
+      <nav aria-label="위치" className="text-[0.95rem] font-medium text-ink-soft">
         <Link href="/guide" className="-my-3.5 inline-block py-3.5 hover:text-brand hover:underline">
           영양제 상식
         </Link>
@@ -55,7 +55,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <header className="border-b border-line pb-8">
           <h1 className="text-[1.9rem] leading-snug font-bold tracking-tight sm:text-[2.2rem]">{guide.title}</h1>
           <p className="mt-4 text-[1.05rem] leading-8 text-ink-soft">{guide.summary}</p>
-          <p className="mt-5 text-sm text-ink-soft/80">
+          <p className="mt-5 text-[0.95rem] text-ink-soft">
             글 nutrivida <span aria-hidden>|</span> {formatDate(guide.updated)} 수정 <span aria-hidden>|</span>{" "}
             {guide.minutes}분 읽기
           </p>
@@ -77,13 +77,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <footer className="mt-12 flex flex-col gap-6 border-t border-line pt-8">
           <div>
             <h2 className="text-base font-bold">참고한 자료</h2>
-            <ul className="mt-2 flex flex-col gap-1 text-sm leading-6 text-ink-soft">
+            <ul className="mt-2 flex flex-col gap-1 text-[0.95rem] leading-7 text-ink-soft">
               {guide.sources.map((source) => (
                 <li key={source}>{source}</li>
               ))}
             </ul>
           </div>
-          <div className="text-sm">
+          <div className="text-[0.95rem] leading-7">
             <Disclaimer />
           </div>
           <Link

@@ -100,7 +100,7 @@ export default function SiteHeader() {
                   ) : (
                     <span className="flex items-center gap-3 px-3 py-3 text-lg font-bold text-ink-soft/60">
                       {service.title}
-                      <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs">준비 중</span>
+                      <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-sm">준비 중</span>
                     </span>
                   )}
                 </li>

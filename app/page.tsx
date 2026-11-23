@@ -60,7 +60,7 @@ export default async function Home() {
                 className="flex h-full flex-col gap-1 rounded-2xl bg-mint px-4 py-4 hover:bg-brand-soft sm:px-5"
               >
                 <span className="text-[1.05rem] font-bold text-foreground">{item.title}</span>
-                <span className="text-[0.85rem] leading-5 text-ink-soft">{item.description}</span>
+                <span className="text-[0.95rem] leading-6 text-ink-soft">{item.description}</span>
               </Link>
             </li>
           ))}

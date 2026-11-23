@@ -175,7 +175,7 @@ export default function BodyBenefitMap({ supplement, name }: { supplement: Suppl
           자세히 보기 →
         </Link>
       </div>
-      <p className="-mt-2 text-xs leading-5 text-ink-soft/80">
+      <p className="-mt-2 text-sm leading-6 text-ink-soft">
         식약처가 인정한 기능성을 그림으로 나타낸 것이며, 질병의 치료·예방 효과를 뜻하지 않아요.
       </p>
     </section>

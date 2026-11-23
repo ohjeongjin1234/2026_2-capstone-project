@@ -18,7 +18,7 @@ export default function RecommendHowItWorks() {
         <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
           <Step number={1} title="질문에 답해요" description="건강 고민, 식사, 햇빛, 운동처럼 몇 가지만 골라주세요.">
             <p className="text-[0.95rem] font-semibold">하루에 햇빛을 얼마나 쬐시나요?</p>
-            <div className="mt-3 flex flex-col gap-1.5 text-[0.85rem]">
+            <div className="mt-3 flex flex-col gap-1.5 text-[0.95rem]">
               <FakeOption>하루 30분 이상</FakeOption>
               <FakeOption>하루 10~30분</FakeOption>
               <FakeOption selected>거의 안 쬐어요</FakeOption>
@@ -26,7 +26,7 @@ export default function RecommendHowItWorks() {
           </Step>
 
           <Step number={2} title="드시는 약과 맞춰봐요" description="이미 드시는 영양제와 겹치거나, 드시는 약과 맞지 않는 성분은 빼요.">
-            <dl className="flex flex-col divide-y divide-line text-[0.85rem]">
+            <dl className="flex flex-col divide-y divide-line text-[0.95rem]">
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-ink-soft">드시는 약</dt>
                 <dd className="font-semibold">혈액을 묽게 하는 약</dd>
@@ -48,9 +48,9 @@ export default function RecommendHowItWorks() {
                 1
               </span>
               <span className="text-[1.05rem] font-bold">비타민D</span>
-              <span className="rounded-full bg-mint px-2 py-0.5 text-[0.7rem] font-semibold text-brand">먼저 챙겨보세요</span>
+              <span className="rounded-full bg-mint px-2 py-0.5 text-[0.8rem] font-semibold text-brand">먼저 챙겨보세요</span>
             </div>
-            <p className="mt-3 text-[0.85rem] leading-6 text-ink-soft">
+            <p className="mt-3 text-[0.95rem] leading-6 text-ink-soft">
               햇빛을 거의 쬐지 않으면 몸에서 비타민D를 만들기 어려워요. 기름에 녹는 비타민이라 식사 직후에 드세요.
             </p>
           </Step>
