@@ -89,6 +89,13 @@ body {
   }
 }
 
+/* 몸 그림의 혈관 점선이 피가 흐르듯 움직인다 */
+@keyframes vessel-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
 /* 영양제 책상의 몸 그림에서 도움이 되는 부위가 숨 쉬듯 빛난다 */
 @keyframes body-glow {
   50% {
