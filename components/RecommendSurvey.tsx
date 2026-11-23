@@ -20,6 +20,7 @@ import {
   SUNLIGHT_LEVELS,
   type ConcernId,
   type RecommendRequest,
+  type RecommendNotice,
   type RecommendResponse,
   type RecommendationResult,
 } from "@/lib/schema";
@@ -199,7 +200,7 @@ type Phase =
   | { name: "question"; index: number }
   | { name: "loading" }
   | { name: "error"; message: string }
-  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult }
+  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult; notice?: RecommendNotice }
   // 다른 사람이 보낸 공유 링크로 들어온 결과
   | { name: "shared"; source: "ai" | "basic"; result: RecommendationResult; profile: string[] };
 
@@ -253,7 +254,7 @@ export default function RecommendSurvey() {
       });
       const data = (await response.json()) as RecommendResponse;
       if (!data.ok) setPhase({ name: "error", message: data.error });
-      else setPhase({ name: "result", source: data.source, result: data.result });
+      else setPhase({ name: "result", source: data.source, result: data.result, notice: data.notice });
     } catch {
       setPhase({ name: "error", message: "인터넷 연결을 확인하고 다시 시도해 주세요." });
     }
@@ -282,7 +283,13 @@ export default function RecommendSurvey() {
       </Centered>
     );
   if (phase.name === "result")
-    return <Result source={phase.source} result={phase.result} profile={profileOf(answers)} onRestart={restart} />;
+    return <Result
+        source={phase.source}
+        result={phase.result}
+        profile={profileOf(answers)}
+        notice={phase.notice}
+        onRestart={restart}
+      />;
   if (phase.name === "shared")
     return <Result source={phase.source} result={phase.result} profile={phase.profile} onRestart={restart} shared />;
 
@@ -534,16 +541,25 @@ function Loading() {
   );
 }
 
+// 기본 추천을 보여줄 때 이유를 쉬운 말로 알려준다.
+const BASIC_NOTICE: Record<RecommendNotice | "default", string> = {
+  default: "내장된 영양제 정보로 고른 기본 추천이에요.",
+  "rate-limited": "짧은 시간에 추천을 여러 번 받으셔서, 이번에는 AI 대신 내장된 정보로 고른 기본 추천을 보여드려요. 10분쯤 뒤에 다시 받으면 AI 추천을 볼 수 있어요.",
+  "ai-unavailable": "지금 AI 연결이 원활하지 않아 내장된 정보로 고른 기본 추천을 보여드려요. 잠시 뒤 다시 시도하면 AI 추천을 볼 수 있어요.",
+};
+
 function Result({
   source,
   result,
   profile,
   onRestart,
   shared = false,
+  notice,
 }: {
   source: "ai" | "basic";
   result: RecommendationResult;
   profile: string[];
+  notice?: RecommendNotice;
   onRestart: () => void;
   shared?: boolean;
 }) {
@@ -571,16 +587,17 @@ function Result({
           ))}
         </ul>
         {result.summary && <p className="rounded-2xl bg-mint px-5 py-4 text-lg leading-8 text-foreground">{result.summary}</p>}
-        {source === "basic" && (
-          <p className="text-sm text-ink-soft">
-            지금은 AI 연결 없이 내장 정보로 고른 기본 추천이에요. (ANTHROPIC_API_KEY 미설정)
-          </p>
-        )}
+        {source === "basic" && !shared && <p className="text-base leading-7 text-ink-soft">{BASIC_NOTICE[notice ?? "default"]}</p>}
       </header>
 
       <section className="flex flex-col gap-4" aria-label="추천 영양제">
         {result.recommendations.map((supplement, index) => (
-          <SupplementCard key={`${supplement.name}-${index}`} supplement={supplement} rank={index + 1} />
+          <SupplementCard
+            key={`${supplement.name}-${index}`}
+            supplement={supplement}
+            rank={index + 1}
+            href={supplement.id ? `/supplements/${supplement.id}` : undefined}
+          />
         ))}
       </section>
 

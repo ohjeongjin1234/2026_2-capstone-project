@@ -286,6 +286,11 @@ export async function getAllSupplements(): Promise<SupplementRecord[]> {
   return SAMPLE_SUPPLEMENTS;
 }
 
+// AI 추천 프롬프트에 넣는 목록과 결과 대조에 쓰는 동기 버전
+export function listSupplements(): readonly SupplementRecord[] {
+  return SAMPLE_SUPPLEMENTS;
+}
+
 export const POPULAR_KEYWORDS = ["비타민D", "오메가3", "유산균", "피로", "눈 건강", "마그네슘"];
 
 const OLDER_AGE_GROUPS: RecommendInput["ageGroup"][] = ["50대", "60대 이상"];
@@ -365,6 +370,7 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
       ].filter(Boolean);
       return {
         ...toInfo(supplement),
+        id: supplement.id,
         reason: reasons.length > 0 ? reasons.join(" ") : `${input.ageGroup}에는 뼈 건강을 챙기는 것이 좋아요.`,
         priority: index < 2 ? "high" : "medium",
       };
@@ -374,6 +380,7 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
   if (pregnant) {
     recommendations.unshift({
       ...toInfo(SAMPLE_SUPPLEMENTS.find((s) => s.id === "folate")!),
+      id: "folate",
       reason: "임신 중이거나 임신을 계획하고 있다면 가장 먼저 챙겨야 할 영양제예요.",
       priority: "high",
     });

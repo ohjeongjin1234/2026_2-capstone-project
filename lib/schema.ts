@@ -91,6 +91,9 @@ export const SupplementInfoSchema = z.object({
 });
 
 export const RecommendationSchema = SupplementInfoSchema.extend({
+  id: z
+    .string()
+    .describe("'영양제 목록'에서 고른 영양제면 그 id (예: vitamin-d). 목록에 없는 영양제를 추천했다면 빈 문자열"),
   reason: z.string().describe("이 사람에게 추천하는 이유. 사용자가 고른 고민과 연결해 한두 문장으로"),
   priority: z
     .enum(["high", "medium"])
@@ -113,6 +116,8 @@ export type Recommendation = z.infer<typeof RecommendationSchema>;
 export type RecommendationResult = z.infer<typeof RecommendationResultSchema>;
 
 // source: "ai"는 Claude 맞춤 추천, "basic"은 API 키 없이 내장 DB로 고른 기본 추천.
+// notice: AI 대신 기본 추천을 보여준 이유. "rate-limited"는 짧은 시간에 요청이 많을 때, "ai-unavailable"은 AI 호출이 실패했을 때.
+export type RecommendNotice = "rate-limited" | "ai-unavailable";
 export type RecommendResponse =
-  | { ok: true; source: "ai" | "basic"; result: RecommendationResult }
+  | { ok: true; source: "ai" | "basic"; result: RecommendationResult; notice?: RecommendNotice }
   | { ok: false; error: string };

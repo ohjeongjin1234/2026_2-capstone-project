@@ -1,9 +1,15 @@
-import { RecommendError, isClaudeConfigured, recommendSupplements } from "@/lib/recommend";
-import { RecommendInputSchema, type RecommendResponse } from "@/lib/schema";
+import { clientKey, takeAiQuota } from "@/lib/rate-limit";
+import { isClaudeConfigured, recommendSupplements } from "@/lib/recommend";
+import { RecommendInputSchema, type RecommendInput, type RecommendNotice, type RecommendResponse } from "@/lib/schema";
 import { recommendFromDb } from "@/lib/supplement-db";
 
 function fail(error: string, status: number) {
   return Response.json({ ok: false, error } satisfies RecommendResponse, { status });
+}
+
+// AI를 쓸 수 없을 때도 빈손으로 돌려보내지 않고 내장 정보로 고른 기본 추천을 보여준다.
+function basic(input: RecommendInput, notice?: RecommendNotice) {
+  return Response.json({ ok: true, source: "basic", result: recommendFromDb(input), notice } satisfies RecommendResponse);
 }
 
 export async function POST(request: Request) {
@@ -15,22 +21,14 @@ export async function POST(request: Request) {
   }
   const input = parsed.data;
 
-  if (!isClaudeConfigured()) {
-    return Response.json({
-      ok: true,
-      source: "basic",
-      result: recommendFromDb(input),
-    } satisfies RecommendResponse);
-  }
+  if (!isClaudeConfigured()) return basic(input);
+  if (!takeAiQuota(clientKey(request))) return basic(input, "rate-limited");
 
   try {
     const result = await recommendSupplements(input);
     return Response.json({ ok: true, source: "ai", result } satisfies RecommendResponse);
   } catch (error) {
-    if (error instanceof RecommendError) {
-      return fail(error.message, error.status);
-    }
-    console.error("supplement recommendation failed", error);
-    return fail("알 수 없는 오류가 발생했습니다.", 500);
+    console.error("supplement recommendation failed, falling back to basic", error);
+    return basic(input, "ai-unavailable");
   }
 }

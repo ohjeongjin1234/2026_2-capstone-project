@@ -6,6 +6,7 @@ import {
   type RecommendInput,
   type RecommendationResult,
 } from "./schema";
+import { listSupplements } from "./supplement-db";
 
 // API 키가 없으면 라우트 핸들러가 내장 DB 기반 기본 추천을 돌려준다.
 export function isClaudeConfigured() {
@@ -34,7 +35,46 @@ const SYSTEM_PROMPT = `당신은 일반인이 자신에게 맞는 영양제(건�
 - 임신 중이면 임신 중 안전성이 확인되지 않은 원료는 추천하지 말고, 의사와 상의하라고 안내하세요.
 - 추천한 영양제끼리 같이 먹을 때 흡수를 방해하거나 성분이 겹치는 경우 generalCautions에 적으세요.
 - lifestyleTips에는 영양제가 아니라 식사·햇빛·운동·수면처럼 생활에서 바로 해볼 수 있는 것을 적으세요.
-- 사용자가 복용 중인 약을 끊거나 바꾸라는 조언은 하지 마세요.`;
+- 사용자가 복용 중인 약을 끊거나 바꾸라는 조언은 하지 마세요.
+- 아래 '영양제 목록'은 이 사이트의 영양제 백과에 정리된 영양제입니다. 이 목록 안에서 먼저 고르고, 고른 영양제의 id를 적으세요.
+  목록에 고민과 맞는 영양제가 정말 없을 때만 목록 밖 영양제를 추천하고, 그때는 id를 빈 문자열로 두세요.
+- 목록에서 고른 영양제는 기능성과 1일 섭취량을 목록과 같게 쓰고, 목록의 주의사항 중 이 사람에게 해당하는 것은 cautions에 꼭 넣으세요.`;
+
+// 영양제 백과 목록. 서버가 시작될 때 한 번 만들어 두므로 요청마다 같은 문자열이라 프롬프트 캐시가 유지된다.
+const CATALOG = listSupplements()
+  .map((s) =>
+    [
+      `- id: ${s.id}`,
+      `이름: ${s.name}`,
+      `분류: ${s.category}`,
+      `기능성: ${s.effects.join(", ")}`,
+      `1일 섭취량: ${s.dailyIntake}`,
+      `주의: ${s.cautions.join(" ")}`,
+    ].join(" | "),
+  )
+  .join("\n");
+
+const SYSTEM_TEXT = `${SYSTEM_PROMPT}\n\n## 영양제 목록\n${CATALOG}`;
+
+// AI가 목록에서 고른 영양제는 이름·분류·기능성·섭취량을 백과 값으로 맞춘다 (페이지와 숫자가 달라 보이지 않게).
+// 목록에 없는 id를 적었다면 빈 문자열로 바꿔 잘못된 링크가 생기지 않게 한다.
+function alignWithCatalog(result: RecommendationResult): RecommendationResult {
+  const byId = new Map(listSupplements().map((s) => [s.id, s]));
+  return {
+    ...result,
+    recommendations: result.recommendations.map((rec) => {
+      const record = byId.get(rec.id);
+      if (!record) return { ...rec, id: "" };
+      return {
+        ...rec,
+        name: record.name,
+        category: record.category,
+        effects: record.effects,
+        dailyIntake: record.dailyIntake,
+      };
+    }),
+  };
+}
 
 let client: Anthropic | undefined;
 
@@ -73,7 +113,8 @@ export async function recommendSupplements(input: RecommendInput): Promise<Recom
       // 안전 분류기가 요청을 거절하면 서버에서 권장 모델로 자동 재시도한다.
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      system: SYSTEM_PROMPT,
+      // 영양제 목록까지 들어간 긴 시스템 프롬프트는 요청마다 같으므로 캐시해 두 번째 요청부터 입력 비용을 줄인다.
+      system: [{ type: "text", text: SYSTEM_TEXT, cache_control: { type: "ephemeral" } }],
       messages: [
         {
           role: "user",
@@ -90,7 +131,7 @@ export async function recommendSupplements(input: RecommendInput): Promise<Recom
     if (response.stop_reason === "max_tokens" || !response.parsed_output) {
       throw new RecommendError("추천 결과를 정리하지 못했습니다. 다시 시도해 주세요.", 502);
     }
-    return response.parsed_output;
+    return alignWithCatalog(response.parsed_output);
   } catch (error) {
     if (error instanceof RecommendError) throw error;
     if (error instanceof Anthropic.AuthenticationError) {
