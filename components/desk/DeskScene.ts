@@ -244,8 +244,8 @@ function labelTexture(look: BottleStyle, name: string) {
   const W = 2048;
   const H = 512;
   const random = seededRandom(name.length * 31 + look.short.length);
-  // 2048×512 좌표로 그리되 실제 텍스처는 75% 크기로 만든다. 병 14개의 GPU 메모리를 휴대폰에서도 감당할 수 있게.
-  const SCALE = 0.75;
+  // 2048×512 좌표로 그리되 실제 텍스처는 65% 크기로 만든다. 병 19개의 GPU 메모리를 휴대폰에서도 감당할 수 있게.
+  const SCALE = 0.65;
   return canvasTexture(W * SCALE, H * SCALE, (g) => {
     g.scale(SCALE, SCALE);
     g.fillStyle = "#fbfaf6";
@@ -855,7 +855,8 @@ export class DeskScene {
     const narrow = this.aspect < 0.9;
     this.camera.fov = narrow ? 55 : this.aspect < 1.3 ? 54 : 48;
     this.camera.position.set(0, narrow ? 0.62 : 0.56, narrow ? 0.45 : 0.62);
-    this.camera.lookAt(0, 0.02, narrow ? -0.55 : -0.36);
+    // 휴대폰에서는 뒷줄 계단이 위쪽 안내 말풍선에 가리지 않게 시선을 조금 올린다.
+    this.camera.lookAt(0, narrow ? 0.1 : 0.02, narrow ? -0.55 : -0.36);
     this.baseCameraQ.copy(this.camera.quaternion);
     this.camera.updateProjectionMatrix();
 
@@ -863,17 +864,18 @@ export class DeskScene {
     const spacingX = 0.19;
     const spacingZ = narrow ? 0.17 : 0.19;
     const rows = Math.ceil(this.bottles.size / cols);
+    // 뒷줄일수록 한 칸씩 높은 계단 받침에 올려 앞 병에 라벨이 가리지 않게 한다. 줄이 많으면 칸을 낮춘다.
+    const stepHeight = rows <= 3 ? 0.1 : 0.07;
+    const rowZ = (row: number) => -0.3 - (rows - 1 - row) * spacingZ - (narrow ? 0.05 : 0);
+    const rowX = (row: number) => (row % 2 ? spacingX * 0.25 : 0);
+    this.buildSteps(rows, cols, spacingX, spacingZ, stepHeight, rowZ, rowX);
     let index = 0;
     for (const bottle of this.bottles.values()) {
       const row = Math.floor(index / cols);
       const inRow = Math.min(cols, this.bottles.size - row * cols);
       const col = index % cols;
-      bottle.home.set(
-        (col - (inRow - 1) / 2) * spacingX + (row % 2 ? spacingX * 0.25 : 0),
-        0,
-        -0.3 - (rows - 1 - row) * spacingZ - (narrow ? 0.05 : 0),
-      );
-      bottle.contact.position.set(bottle.home.x, bottle.contact.position.y, bottle.home.z);
+      bottle.home.set((col - (inRow - 1) / 2) * spacingX + rowX(row), (rows - 1 - row) * stepHeight, rowZ(row));
+      bottle.contact.position.set(bottle.home.x, bottle.home.y + 0.0006, bottle.home.z);
       if (bottle !== this.held) {
         bottle.group.position.copy(bottle.home);
         bottle.group.rotation.set(0, bottle.homeYaw, 0);
@@ -886,6 +888,35 @@ export class DeskScene {
       this.held.group.position.copy(pose.position);
       this.held.group.quaternion.copy(pose.quaternion);
       this.hand.position.copy(this.handPose(this.hand.visible).position);
+    }
+  }
+
+  // 병을 올려 두는 나무 계단 받침. 화면 비율에 따라 줄 수가 바뀌므로 resize 때마다 다시 만든다.
+  private steps = new THREE.Group();
+  private stepMaterial = new THREE.MeshStandardMaterial({ color: "#efe6d6", roughness: 0.7 });
+
+  private buildSteps(
+    rows: number,
+    cols: number,
+    spacingX: number,
+    spacingZ: number,
+    stepHeight: number,
+    rowZ: (row: number) => number,
+    rowX: (row: number) => number,
+  ) {
+    for (const child of this.steps.children) (child as THREE.Mesh).geometry.dispose();
+    this.steps.clear();
+    if (!this.steps.parent) this.scene.add(this.steps);
+    // 맨 앞줄은 책상 위에 바로 두고, 그 뒤 줄마다 한 칸씩 높아진다.
+    for (let row = 0; row < rows - 1; row++) {
+      const height = (rows - 1 - row) * stepHeight;
+      const inRow = Math.min(cols, this.bottles.size - row * cols);
+      const width = inRow * spacingX + 0.08;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(width, height, spacingZ), this.stepMaterial);
+      step.position.set(rowX(row), height / 2, rowZ(row));
+      step.castShadow = true;
+      step.receiveShadow = true;
+      this.steps.add(step);
     }
   }
 

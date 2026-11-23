@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { hasBottleStyle } from "@/components/desk/bottle-styles";
 import SupplementDesk3D from "@/components/desk/SupplementDesk3D";
 import { getAllSupplements } from "@/lib/supplement-db";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DeskPage() {
-  const supplements = await getAllSupplements();
+  const supplements = (await getAllSupplements()).filter((s) => hasBottleStyle(s.id));
 
   return (
     <main className="flex flex-col gap-8">

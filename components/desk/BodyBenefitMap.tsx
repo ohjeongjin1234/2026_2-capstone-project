@@ -6,6 +6,7 @@ import { AREA_LABEL, BLURB, BODY_BENEFITS, type BodyArea } from "./body-benefits
 const BADGE: Record<BodyArea, [number, number]> = {
   brain: [134, 22],
   eyes: [64, 46],
+  mouth: [60, 80],
   skin: [138, 64],
   blood: [140, 116],
   liver: [50, 160],
@@ -93,6 +94,7 @@ function BodyFigure({ areas }: { areas: BodyArea[] }) {
         <ellipse cx="100" cy="32" rx="17" ry="11" className={organClass(on.has("brain"))} />
         <ellipse cx="90" cy="48" rx="5" ry="3.5" className={organClass(on.has("eyes"))} />
         <ellipse cx="110" cy="48" rx="5" ry="3.5" className={organClass(on.has("eyes"))} />
+        <ellipse cx="100" cy="63" rx="7" ry="3" className={organClass(on.has("mouth"))} />
         <circle cx="85" cy="60" r="5" className={organClass(on.has("skin"))} />
         <circle cx="115" cy="60" r="5" className={organClass(on.has("skin"))} />
         <path

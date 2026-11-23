@@ -38,6 +38,12 @@ const BOTTLE_STYLES: Record<string, BottleStyle> = {
   "milk-thistle": { body: "#24402c", lid: "#a8842e", short: "밀크씨슬", pill: "capsule", pillColors: ["#b9c96a", "#efe3a8"], size: 0.95, finish: "gloss" },
   iron: { body: "#4a1717", lid: "#1c1917", short: "Fe", pill: "round", pillColors: ["#b8352c", "#7f1d1d"], size: 0.9, finish: "gloss" },
   folate: { body: "#f1f5f7", lid: "#2a76ad", short: "엽산", pill: "tablet", pillColors: ["#f0d58a", "#d9a84a"], size: 0.9 },
+  coq10: { body: "#5c2c0e", lid: "#c2410c", short: "Q10", pill: "softgel", pillColors: ["#e8601c", "#a8360c"], size: 0.9, finish: "gloss" },
+  biotin: { body: "#f7f3f4", lid: "#c0567a", short: "비오틴", pill: "tablet", pillColors: ["#f7f4f0", "#e2d8d2"], size: 0.85 },
+  glucosamine: { body: "#f2f4f6", lid: "#1f7a8c", short: "글루코", pill: "tablet", pillColors: ["#f5f2ea", "#d6d0c2"], size: 1.1 },
+  // 홍삼·프로폴리스는 진액·액상이 더 흔하지만, 책상에서는 알약을 털어 먹으므로 캡슐 제품으로 그린다.
+  "red-ginseng": { body: "#5a1414", lid: "#b8902e", short: "홍삼", pill: "capsule", pillColors: ["#7a2e1a", "#c9a227"], size: 1, finish: "gloss" },
+  propolis: { body: "#6b4410", lid: "#1c1917", short: "프로폴리스", pill: "softgel", pillColors: ["#8a5a1c", "#5c3a10"], size: 0.85, finish: "gloss" },
 };
 
 const DEFAULT_STYLE: BottleStyle = {
@@ -48,6 +54,11 @@ const DEFAULT_STYLE: BottleStyle = {
   pillColors: ["#ffffff", "#cbd5e1"],
   size: 1,
 };
+
+// 병 모양이 정해진 영양제만 책상에 올린다.
+export function hasBottleStyle(id: string) {
+  return id in BOTTLE_STYLES;
+}
 
 export function getBottleStyle(id: string): BottleStyle {
   return BOTTLE_STYLES[id] ?? DEFAULT_STYLE;

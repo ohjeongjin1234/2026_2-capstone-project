@@ -4,6 +4,7 @@
 export type BodyArea =
   | "brain"
   | "eyes"
+  | "mouth"
   | "skin"
   | "blood"
   | "liver"
@@ -17,6 +18,7 @@ export type BodyArea =
 export const AREA_LABEL: Record<BodyArea, string> = {
   brain: "뇌·신경",
   eyes: "눈",
+  mouth: "입안",
   skin: "피부",
   blood: "혈액·혈관",
   liver: "간",
@@ -46,6 +48,11 @@ export const BLURB: Record<string, string> = {
   "milk-thistle": "엉겅퀴 씨앗에서 뽑은 실리마린 성분이에요. 술을 마셔도 된다는 뜻은 아니에요.",
   iron: "산소를 나르는 혈액을 만드는 미네랄이에요. 검사 없이 오래 먹지는 마세요.",
   folate: "세포를 만드는 데 필요한 비타민B의 하나예요. 임신을 계획한다면 미리 챙겨야 해요.",
+  coq10: "세포가 에너지를 만들 때 쓰는 성분이에요. 나이가 들면 몸에서 만드는 양이 줄어요.",
+  biotin: "비타민B7이에요. 먹은 음식을 에너지로 바꾸는 데 쓰여요. 탈모 개선은 인정된 기능이 아니에요.",
+  glucosamine: "연골을 이루는 성분의 재료예요. 효과를 보려면 몇 달은 꾸준히 먹어야 해요.",
+  "red-ginseng": "인삼을 쪄서 말린 홍삼이에요. 진액·스틱이 흔하지만 캡슐 제품도 있어요.",
+  propolis: "꿀벌이 벌집을 지키려고 만든 물질이에요. 액상·스프레이가 흔하지만 캡슐 제품도 있어요.",
 };
 
 export const BODY_BENEFITS: Record<string, BodyBenefit[]> = {
@@ -88,4 +95,14 @@ export const BODY_BENEFITS: Record<string, BodyBenefit[]> = {
     { area: "womb", text: "태아의 신경관이 정상적으로 발달하는 데 필요해요." },
     { area: "blood", text: "세포와 혈액을 만드는 데 필요해요." },
   ],
+  coq10: [{ area: "blood", text: "높은 혈압을 낮추는 데 도움을 줄 수 있어요. 항산화에도 도움을 줘요." }],
+  biotin: [{ area: "energy", text: "지방·탄수화물·단백질을 에너지로 바꾸는 데 필요해요." }],
+  glucosamine: [{ area: "bones", text: "관절과 연골 건강에 도움을 줄 수 있어요." }],
+  "red-ginseng": [
+    { area: "immunity", text: "면역력 증진에 도움을 줘요." },
+    { area: "energy", text: "피로 개선에 도움을 줘요." },
+    { area: "blood", text: "혈소판이 뭉치는 것을 억제해 혈액 흐름에 도움을 줘요." },
+    { area: "brain", text: "기억력 개선에 도움을 줘요." },
+  ],
+  propolis: [{ area: "mouth", text: "입안에서 세균을 억제하는 데 도움을 줘요. 항산화에도 도움을 줘요." }],
 };

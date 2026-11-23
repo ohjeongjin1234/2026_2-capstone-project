@@ -105,7 +105,7 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
 
         <p
           aria-live="polite"
-          className="pointer-events-none absolute top-4 left-4 max-w-[calc(100%-2rem)] rounded-2xl bg-white/90 px-4 py-2 text-lg font-bold text-foreground shadow-card backdrop-blur lg:max-w-md"
+          className="pointer-events-none absolute top-3 left-3 max-w-[calc(100%-1.5rem)] rounded-xl bg-white/90 px-3 py-1.5 text-base font-bold text-foreground shadow-card backdrop-blur lg:max-w-md"
         >
           {instruction}
         </p>

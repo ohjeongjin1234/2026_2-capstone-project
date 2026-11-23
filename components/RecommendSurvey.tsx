@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Disclaimer from "./Disclaimer";
 import SupplementCard from "./SupplementCard";
+import { SHARE_HASH_PREFIX, decodeSharedResult, encodeSharedResult } from "@/lib/share-result";
 import {
   AGE_GROUPS,
   CONCERNS,
@@ -198,7 +199,15 @@ type Phase =
   | { name: "question"; index: number }
   | { name: "loading" }
   | { name: "error"; message: string }
-  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult };
+  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult }
+  // 다른 사람이 보낸 공유 링크로 들어온 결과
+  | { name: "shared"; source: "ai" | "basic"; result: RecommendationResult; profile: string[] };
+
+function profileOf(answers: Answers): string[] {
+  const concernLabels = answers.concerns.map((id) => CONCERNS.find((c) => c.id === id)!.label);
+  const items: (string | undefined)[] = [answers.ageGroup, answers.sex, ...concernLabels];
+  return items.filter((item): item is string => Boolean(item));
+}
 
 export default function RecommendSurvey() {
   const [answers, setAnswers] = useState<Answers>(EMPTY_ANSWERS);
@@ -211,6 +220,16 @@ export default function RecommendSurvey() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [phase]);
+
+  // 공유 링크(/recommend#r=...)로 들어오면 담긴 결과를 바로 보여준다.
+  useEffect(() => {
+    const { hash } = window.location;
+    if (!hash.startsWith(SHARE_HASH_PREFIX)) return;
+    decodeSharedResult(hash.slice(SHARE_HASH_PREFIX.length)).then((shared) => {
+      if (shared) setPhase({ name: "shared", ...shared });
+      else setPhase({ name: "error", message: "공유 링크가 잘못되었거나 일부가 잘렸어요. 링크를 다시 받아 주세요." });
+    });
+  }, []);
 
   function goTo(index: number) {
     if (index < 0) setPhase({ name: "intro" });
@@ -241,6 +260,7 @@ export default function RecommendSurvey() {
   }
 
   function restart() {
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname);
     setAnswers(EMPTY_ANSWERS);
     setPhase({ name: "intro" });
   }
@@ -262,7 +282,9 @@ export default function RecommendSurvey() {
       </Centered>
     );
   if (phase.name === "result")
-    return <Result source={phase.source} result={phase.result} answers={answers} onRestart={restart} />;
+    return <Result source={phase.source} result={phase.result} profile={profileOf(answers)} onRestart={restart} />;
+  if (phase.name === "shared")
+    return <Result source={phase.source} result={phase.result} profile={phase.profile} onRestart={restart} shared />;
 
   const index = Math.min(phase.index, visible.length - 1);
   const question = visible[index];
@@ -515,20 +537,24 @@ function Loading() {
 function Result({
   source,
   result,
-  answers,
+  profile,
   onRestart,
+  shared = false,
 }: {
   source: "ai" | "basic";
   result: RecommendationResult;
-  answers: Answers;
+  profile: string[];
   onRestart: () => void;
+  shared?: boolean;
 }) {
-  const concernLabels = answers.concerns.map((id) => CONCERNS.find((c) => c.id === id)!.label);
-  const profile = [answers.ageGroup, answers.sex, ...concernLabels].filter(Boolean);
-
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-10 pb-16" aria-live="polite">
       <header className="flex flex-col gap-4">
+        {shared && (
+          <p className="rounded-2xl bg-violet-soft px-5 py-3 text-base font-semibold text-violet">
+            가족이나 지인이 공유한 추천 결과예요. 나에게 맞는 추천은 아래 &lsquo;나도 추천받기&rsquo;로 받아 보세요.
+          </p>
+        )}
         <p className="text-base font-semibold text-brand-bright">
           {source === "ai" ? "AI 맞춤 추천 결과" : "기본 추천 결과"}
         </p>
@@ -590,14 +616,66 @@ function Result({
         <Disclaimer />
       </div>
 
+      {!shared && <ShareActions source={source} result={result} profile={profile} />}
+
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={onRestart} className={SECONDARY_BUTTON}>
-          처음부터 다시 하기
+          {shared ? "나도 추천받기" : "처음부터 다시 하기"}
         </button>
         <Link href="/search" className={PRIMARY_BUTTON}>
           영양제 더 찾아보기
         </Link>
       </div>
     </div>
+  );
+}
+
+// 결과를 링크로 보낸다. 휴대폰에서는 카카오톡 등 공유 창을, 컴퓨터에서는 링크 복사를 쓴다.
+function ShareActions({
+  source,
+  result,
+  profile,
+}: {
+  source: "ai" | "basic";
+  result: RecommendationResult;
+  profile: string[];
+}) {
+  const [message, setMessage] = useState("");
+
+  async function share() {
+    const code = await encodeSharedResult({ source, profile, result });
+    const url = `${window.location.origin}/recommend${SHARE_HASH_PREFIX}${code}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "nutrivida 영양제 추천 결과", url });
+        return;
+      } catch (error) {
+        // 사용자가 공유 창을 닫은 경우는 조용히 끝낸다.
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage("링크를 복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요.");
+    } catch {
+      setMessage("링크를 복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
+      history.replaceState(null, "", url);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-3xl border border-line px-6 py-6" aria-label="결과 공유">
+      <h2 className="text-xl font-bold">가족과 함께 보기</h2>
+      <p className="text-base leading-7 text-ink-soft">
+        링크를 받은 사람도 이 결과를 그대로 볼 수 있어요. 결과는 링크 주소 안에만 담기고 사이트에 저장되지 않아요.
+        &lsquo;함께 알아두세요&rsquo;에 드시는 약 이름이 있다면 링크를 받은 사람에게도 보여요.
+      </p>
+      <button type="button" onClick={share} className={PRIMARY_BUTTON}>
+        링크로 공유하기
+      </button>
+      <p role="status" className="text-base font-semibold text-brand">
+        {message}
+      </p>
+    </section>
   );
 }

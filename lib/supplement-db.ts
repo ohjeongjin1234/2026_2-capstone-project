@@ -171,6 +171,74 @@ const SAMPLE_SUPPLEMENTS: SupplementRecord[] = [
     howToTake: "임신을 계획한다면 3개월 전부터 매일 같은 시간에 먹는 것이 좋습니다.",
     cautions: ["상한량(1,000μg)을 넘기지 마세요.", "복용 중인 산전 영양제와 중복되지 않는지 확인하세요."],
   },
+  {
+    id: "coq10",
+    name: "코엔자임Q10",
+    category: "기타 원료",
+    concerns: ["blood"],
+    effects: ["항산화에 도움", "높은 혈압 감소에 도움"],
+    dailyIntake: "1일 90~100mg",
+    howToTake: "기름에 녹는 성분이라 식사 직후에 먹으면 흡수가 잘 됩니다.",
+    cautions: [
+      "어린이, 임산부·수유부는 섭취를 피하세요.",
+      "혈압약을 먹고 있다면 혈압이 더 내려갈 수 있어 의사와 상의하세요.",
+      "와파린을 먹고 있다면 약효에 영향을 줄 수 있어 의사와 상의하세요.",
+    ],
+  },
+  {
+    id: "biotin",
+    name: "비오틴",
+    category: "비타민",
+    concerns: [],
+    effects: ["지방, 탄수화물, 단백질 대사와 에너지 생성에 필요"],
+    dailyIntake: "1일 30μg (충분섭취량)",
+    howToTake: "물에 녹는 비타민이라 시간에 관계없이 하루 한 번 먹으면 됩니다.",
+    cautions: [
+      "고함량 비오틴은 갑상선·심장 관련 혈액검사 결과를 틀리게 만들 수 있어요. 검사 전에 먹고 있다고 꼭 알리세요.",
+      "탈모 개선은 식약처가 인정한 기능이 아니에요.",
+    ],
+  },
+  {
+    id: "glucosamine",
+    name: "글루코사민",
+    category: "기타 원료",
+    concerns: ["bones"],
+    effects: ["관절 및 연골 건강에 도움을 줄 수 있음"],
+    dailyIntake: "1일 1.5~2.6g",
+    howToTake: "식후에 물과 함께 먹고, 효과를 보려면 몇 달 꾸준히 먹어야 합니다.",
+    cautions: [
+      "게·새우 껍질로 만든 제품이 많아 갑각류 알레르기가 있으면 원료를 확인하세요.",
+      "와파린 등 피를 묽게 하는 약을 먹고 있다면 의사와 상의하세요.",
+    ],
+  },
+  {
+    id: "red-ginseng",
+    name: "홍삼",
+    category: "식물성 원료",
+    concerns: ["fatigue", "immunity"],
+    effects: ["면역력 증진에 도움", "피로 개선에 도움", "혈소판 응집 억제를 통한 혈액 흐름에 도움", "기억력 개선에 도움", "항산화에 도움"],
+    dailyIntake: "진세노사이드 Rg1, Rb1, Rg3 합계 1일 3~80mg",
+    howToTake: "진액·스틱·캡슐 등 형태가 다양하니 제품에 표시된 1일 섭취량을 지켜 꾸준히 먹습니다.",
+    cautions: [
+      "당뇨약을 먹고 있다면 혈당이 더 내려갈 수 있어 의사와 상의하세요.",
+      "와파린 등 피를 묽게 하는 약을 먹고 있다면 의사와 상의하세요.",
+      "잠이 잘 안 오거나 가슴이 두근거리면 양을 줄이거나 중단하세요.",
+    ],
+  },
+  {
+    id: "propolis",
+    name: "프로폴리스",
+    category: "기타 원료",
+    concerns: [],
+    effects: ["항산화에 도움", "입안(구강)에서의 항균 작용에 도움"],
+    dailyIntake: "총 플라보노이드 1일 16~17mg",
+    howToTake: "액상은 물에 몇 방울 타서, 캡슐은 물과 함께 하루 한 번 먹습니다.",
+    cautions: [
+      "벌에 쏘였을 때나 꽃가루·벌꿀에 알레르기가 있었다면 피하세요.",
+      "어린이, 임산부·수유부는 먹기 전에 전문가와 상의하세요.",
+      "액상 제품 중에는 알코올(주정)로 추출한 것이 있으니 라벨을 확인하세요.",
+    ],
+  },
 ];
 
 function toInfo({ name, category, effects, dailyIntake, howToTake, cautions }: SupplementRecord): SupplementInfo {
@@ -248,6 +316,8 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
   const drinks = input.habits.includes("술을 자주 마셔요");
   const screens = input.habits.includes("화면을 오래 봐요");
   const takesBloodThinner = input.medicationTypes.some((m) => m.startsWith("혈액을 묽게"));
+  const takesDiabetesMed = input.medicationTypes.includes("당뇨약");
+  const takesBloodPressureMed = input.medicationTypes.includes("혈압약");
 
   const scored = SAMPLE_SUPPLEMENTS.map((supplement) => {
     const matched = supplement.concerns.filter((id) => input.concerns.includes(id));
@@ -273,6 +343,12 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
     if (pregnant && supplement.id === "iron") score = 0;
     // 혈액을 묽게 하는 약과 오메가3는 출혈 위험 때문에 기본 추천에서 뺀다.
     if (takesBloodThinner && supplement.id === "omega3") score = 0;
+    // 약과 함께 먹을 때 상담이 필요한 원료도 기본 추천에서 뺀다.
+    if (takesBloodThinner && ["coq10", "glucosamine", "red-ginseng"].includes(supplement.id)) score = 0;
+    if (takesDiabetesMed && supplement.id === "red-ginseng") score = 0;
+    if (takesBloodPressureMed && supplement.id === "coq10") score = 0;
+    // 임신 중 섭취를 피해야 하는 원료
+    if (pregnant && supplement.id === "coq10") score = 0;
     if (taking.has(supplement.id)) score = 0;
     return { supplement, matched, extraReasons, score };
   })
