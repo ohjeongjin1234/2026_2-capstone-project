@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Disclaimer from "@/components/Disclaimer";
+import ProductList from "@/components/ProductList";
 import { hasBottleStyle } from "@/components/desk/bottle-styles";
 import { GUIDES, formatDate } from "@/lib/guides";
 import { CONCERNS } from "@/lib/schema";
@@ -192,6 +193,8 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
           <section className="flex flex-col gap-4">
             <h2 className={h2Class}>제품 고를 때 확인할 것</h2>
             <Dots items={detail.choosing} />
+            {/* 판매 상품은 가격이 자주 바뀌어 페이지를 열 때 불러온다. 키가 없으면 보이지 않는다. */}
+            <ProductList id={supplement.id} name={supplement.name.split(" (")[0]} />
           </section>
 
           <section className="flex flex-col gap-4">

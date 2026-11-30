@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Disclaimer from "@/components/Disclaimer";
+import ProductList from "@/components/ProductList";
 import { GUIDES, formatDate, getGuide, type GuideBlock } from "@/lib/guides";
 import { getAllSupplements } from "@/lib/supplement-db";
 import { getSupplementDetail } from "@/lib/supplement-details";
@@ -73,6 +74,15 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </section>
           ))}
         </div>
+
+        {/* 글에 나온 영양제의 실제 판매 상품. 너무 길어지지 않게 두 가지까지만. */}
+        {relatedSupplements.length > 0 && (
+          <div className="mt-12 flex flex-col gap-8">
+            {relatedSupplements.slice(0, 2).map((s) => (
+              <ProductList key={s.id} id={s.id} name={s.name.split(" (")[0]} />
+            ))}
+          </div>
+        )}
 
         <footer className="mt-12 flex flex-col gap-6 border-t border-line pt-8">
           <div>

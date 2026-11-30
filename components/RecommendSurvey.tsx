@@ -7,6 +7,7 @@ import Disclaimer from "./Disclaimer";
 import RecommendHowItWorks from "./RecommendHowItWorks";
 import SupplementCard from "./SupplementCard";
 import { hasBottleStyle } from "./desk/bottle-styles";
+import { CURRENT_TO_IDS, SURVEY_TO_MED } from "@/lib/planner";
 import { SHARE_HASH_PREFIX, decodeSharedResult, encodeSharedResult } from "@/lib/share-result";
 import {
   AGE_GROUPS,
@@ -293,6 +294,8 @@ export default function RecommendSurvey({ aiEnabled }: { aiEnabled: boolean }) {
         source={phase.source}
         result={phase.result}
         profile={answerChips(answers)}
+        takingIds={answers.currentSupplements.flatMap((name) => CURRENT_TO_IDS[name])}
+        medIds={answers.medicationTypes.map((m) => SURVEY_TO_MED[m])}
         notice={phase.notice}
         onRestart={restart}
       />;
@@ -579,6 +582,8 @@ function Result({
   onRestart,
   shared = false,
   notice,
+  takingIds = [],
+  medIds = [],
 }: {
   source: "ai" | "basic";
   result: RecommendationResult;
@@ -586,7 +591,12 @@ function Result({
   notice?: RecommendNotice;
   onRestart: () => void;
   shared?: boolean;
+  // 이미 먹고 있는 영양제. 플래너로 넘길 때 추천 영양제와 함께 넣는다.
+  takingIds?: string[];
+  // 설문에서 고른 약. 플래너에 약 먹는 때도 함께 넣는다.
+  medIds?: string[];
 }) {
+  const planIds = [...new Set([...result.recommendations.map((r) => r.id).filter(Boolean), ...takingIds])];
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-10 pb-16" aria-live="polite">
       <header className="flex flex-col gap-4">
@@ -623,9 +633,26 @@ function Result({
             rank={index + 1}
             href={supplement.id ? `/supplements/${supplement.id}` : undefined}
             deskHref={supplement.id && hasBottleStyle(supplement.id) ? `/desk?pick=${supplement.id}` : undefined}
+            shopId={supplement.id || undefined}
           />
         ))}
       </section>
+
+      {planIds.length > 0 && (
+        <Link
+          href={`/planner?ids=${planIds.join(",")}${medIds.length > 0 ? `&meds=${medIds.join(",")}` : ""}`}
+          className="flex items-center justify-between gap-4 rounded-3xl bg-brand px-6 py-5 text-white hover:bg-brand-dark"
+        >
+          <span className="flex flex-col gap-1">
+            <span className="text-xl font-bold">언제 먹으면 될까요?</span>
+            <span className="text-base text-white/85">
+              {medIds.length > 0 ? "드시는 약 시간까지 맞춰 " : takingIds.length > 0 ? "이미 드시는 영양제까지 넣어 " : ""}
+              아침·점심·저녁 하루 계획을 짜 드려요
+            </span>
+          </span>
+          <span aria-hidden className="text-2xl">›</span>
+        </Link>
+      )}
 
       {result.lifestyleTips.length > 0 && (
         <section className="rounded-3xl bg-surface px-6 py-6">

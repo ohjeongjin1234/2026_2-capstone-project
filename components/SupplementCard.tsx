@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ProductList from "./ProductList";
 import type { Recommendation, SupplementInfo } from "@/lib/schema";
 
 type SupplementCardProps = {
@@ -9,6 +10,8 @@ type SupplementCardProps = {
   href?: string;
   // 3D 책상에서 이 영양제를 바로 집는 주소. 추천 이유를 몸 그림으로 확인하게 이어준다.
   deskHref?: string;
+  // 영양제 백과 id. 있으면 카드 아래에 판매 상품(네이버 쇼핑)을 불러와 보여준다.
+  shopId?: string;
 };
 
 const PRIORITY_LABEL = {
@@ -16,7 +19,7 @@ const PRIORITY_LABEL = {
   medium: "필요하면 더해보세요",
 } as const;
 
-export default function SupplementCard({ supplement, rank, href, deskHref }: SupplementCardProps) {
+export default function SupplementCard({ supplement, rank, href, deskHref, shopId }: SupplementCardProps) {
   return (
     <article className="flex flex-col gap-5 rounded-3xl border border-line/80 bg-white p-6 sm:p-7">
       <header className="flex items-start gap-4">
@@ -95,6 +98,8 @@ export default function SupplementCard({ supplement, rank, href, deskHref }: Sup
           </ul>
         </section>
       )}
+
+      {shopId && <ProductList id={shopId} name={supplement.name.split(" (")[0]} />}
 
       {(href || deskHref) && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">

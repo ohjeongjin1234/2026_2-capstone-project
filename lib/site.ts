@@ -19,6 +19,18 @@ export const SERVICES: Service[] = [
     href: "/recommend",
   },
   {
+    icon: "🗓️",
+    title: "영양제 플래너",
+    description: "먹는 영양제를 언제 먹을지 하루 계획을 짜 드려요",
+    href: "/planner",
+  },
+  {
+    icon: "📖",
+    title: "영양제 상식",
+    description: "라벨 읽는 법부터 먹는 때까지 정리했어요",
+    href: "/guide",
+  },
+  {
     icon: "💊",
     title: "영양제 백과",
     description: "영양제별 효능, 섭취량, 주의사항을 정리했어요",
@@ -29,12 +41,6 @@ export const SERVICES: Service[] = [
     title: "어디에 좋을까?",
     description: "3D로 영양제를 먹어 보면 몸의 어디에 좋은지 보여드려요",
     href: "/desk",
-  },
-  {
-    icon: "📖",
-    title: "영양제 상식",
-    description: "라벨 읽는 법부터 먹는 때까지 정리했어요",
-    href: "/guide",
   },
 ];
 // 검색은 모든 페이지 상단에 검색창이 있어 메뉴에서 뺐다.
