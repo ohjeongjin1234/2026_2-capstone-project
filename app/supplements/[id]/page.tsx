@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Disclaimer from "@/components/Disclaimer";
+import { hasBottleStyle } from "@/components/desk/bottle-styles";
 import { GUIDES, formatDate } from "@/lib/guides";
 import { CONCERNS } from "@/lib/schema";
 import { getAllSupplements, getSupplement } from "@/lib/supplement-db";
@@ -118,6 +119,14 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
           <p className="mt-5 text-[0.95rem] text-ink-soft">
             글 nutrivida <span aria-hidden>|</span> {formatDate(detail.updated)} 수정
           </p>
+          {hasBottleStyle(id) && (
+            <Link
+              href={`/desk?pick=${id}`}
+              className="mt-5 inline-flex h-12 items-center rounded-2xl bg-mint px-5 text-base font-semibold text-brand hover:bg-brand-soft"
+            >
+              3D로 먹어 보고 몸 어디에 좋은지 보기 →
+            </Link>
+          )}
         </header>
 
         <div className="flex flex-col gap-10 pt-8">

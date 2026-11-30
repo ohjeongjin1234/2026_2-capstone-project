@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/desk" },
 };
 
-export default async function DeskPage() {
+export default async function DeskPage({ searchParams }: { searchParams: Promise<{ pick?: string | string[] }> }) {
   const supplements = (await getAllSupplements()).filter((s) => hasBottleStyle(s.id));
+  // 추천 결과·영양제 백과에서 '3D로 먹어 보기'로 들어오면 그 병을 바로 집는다.
+  const { pick } = await searchParams;
+  const initialId = typeof pick === "string" && supplements.some((s) => s.id === pick) ? pick : undefined;
 
   return (
     <main className="flex flex-col gap-8">
@@ -25,11 +28,14 @@ export default async function DeskPage() {
             내 책상 앞에 앉았다고 생각해 보세요. 영양제 병을 집어 뚜껑을 열고, 손바닥에 털어 먹어 보면
             몸의 어디에 도움이 되는지 그림으로 보여드려요.
           </p>
+          <Link href="/recommend" className="self-start text-lg font-semibold text-brand underline-offset-4 hover:underline">
+            어떤 영양제를 먹어 볼지 모르겠다면, 맞춤 추천부터 받아 보세요 →
+          </Link>
         </div>
       </section>
 
       <div className="mx-auto w-full max-w-5xl px-4">
-        <SupplementDesk3D supplements={supplements} />
+        <SupplementDesk3D supplements={supplements} initialId={initialId} />
       </div>
     </main>
   );

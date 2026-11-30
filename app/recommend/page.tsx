@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import RecommendHowItWorks from "@/components/RecommendHowItWorks";
 import RecommendSurvey from "@/components/RecommendSurvey";
+import { isClaudeConfigured } from "@/lib/recommend";
 
 export const metadata: Metadata = {
   title: "AI 맞춤 영양제 추천",
@@ -9,11 +9,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/recommend" },
 };
 
+// 서버 환경 변수(API 키)는 배포 뒤에 바뀔 수 있으므로 요청마다 확인한다.
+export const dynamic = "force-dynamic";
+
 export default function RecommendPage() {
   return (
     <main className="flex flex-1 flex-col">
-      <RecommendSurvey />
-      <RecommendHowItWorks />
+      {/* 서비스 소개(RecommendHowItWorks)는 설문의 시작 전 화면 안에서만 보여준다. */}
+      <RecommendSurvey aiEnabled={isClaudeConfigured()} />
     </main>
   );
 }

@@ -1,5 +1,5 @@
-// 맞춤 추천이 어떻게 이루어지는지 설문·결과 화면 조각으로 보여주는 3단계. 추천 페이지 아래에 둔다.
-export default function RecommendHowItWorks() {
+// 맞춤 추천이 어떻게 이루어지는지 설문·결과 화면 조각으로 보여주는 3단계. 설문 시작 전 화면 아래에만 둔다.
+export default function RecommendHowItWorks({ aiEnabled }: { aiEnabled: boolean }) {
   return (
     <section aria-labelledby="how-headline" className="mt-20 bg-mint">
       <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-4 sm:py-20">
@@ -10,7 +10,7 @@ export default function RecommendHowItWorks() {
             고른 이유까지 알려드려요
           </h2>
           <p className="text-base leading-7 text-ink-soft">
-            식습관과 생활 습관, 드시는 약을 함께 보고 AI가 영양제를 골라요. 왜 필요한지와 언제 먹으면 좋은지도 같이
+            식습관과 생활 습관, 드시는 약을 함께 보고 {aiEnabled ? "AI가 " : ""}영양제를 골라요. 왜 필요한지와 언제 먹으면 좋은지도 같이
             알려드려요. 설문 답변은 추천을 만드는 데만 쓰고 저장하지 않아요.
           </p>
         </div>

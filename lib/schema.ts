@@ -1,16 +1,17 @@
 import { z } from "zod";
 
 // 사용자가 추천 설문에서 고르는 건강 고민. id는 API 요청과 영양제 DB 태그에 함께 쓴다.
+// area: 3D 책상의 몸 그림에서 같은 부위. 설문 아이콘 색을 몸 그림과 맞추는 데 쓴다.
 export const CONCERNS = [
-  { id: "fatigue", label: "피로·활력", icon: "⚡" },
-  { id: "immunity", label: "면역력", icon: "🛡️" },
-  { id: "eyes", label: "눈 건강", icon: "👀" },
-  { id: "bones", label: "뼈·관절", icon: "🦴" },
-  { id: "gut", label: "장 건강", icon: "🌱" },
-  { id: "sleep", label: "수면·스트레스", icon: "🌙" },
-  { id: "blood", label: "혈행·혈관", icon: "❤️" },
-  { id: "skin", label: "피부", icon: "✨" },
-  { id: "liver", label: "간 건강", icon: "🍃" },
+  { id: "fatigue", label: "피로·활력", area: "energy" },
+  { id: "immunity", label: "면역력", area: "immunity" },
+  { id: "eyes", label: "눈 건강", area: "eyes" },
+  { id: "bones", label: "뼈·관절", area: "bones" },
+  { id: "gut", label: "장 건강", area: "gut" },
+  { id: "sleep", label: "수면·스트레스", area: "brain" },
+  { id: "blood", label: "혈행·혈관", area: "blood" },
+  { id: "skin", label: "피부", area: "skin" },
+  { id: "liver", label: "간 건강", area: "liver" },
 ] as const;
 
 export type ConcernId = (typeof CONCERNS)[number]["id"];
@@ -56,6 +57,65 @@ export const CURRENT_SUPPLEMENTS = [
   "비타민C",
 ] as const;
 export const PILL_LIMITS = ["하루 1~2알", "하루 3~4알", "상관없어요"] as const;
+
+// 결과 화면 위쪽에 "이 답변을 보고 골랐어요"로 보여주는 짧은 이름. 기본 추천 이유에도 같은 말을 쓴다.
+export const ANSWER_SHORT = {
+  meals: { "규칙적으로 먹어요": "식사 규칙적", "가끔 거르는 편이에요": "가끔 식사 거름", "자주 거르거나 불규칙해요": "식사 불규칙" },
+  dietGaps: {
+    "채소·과일을 적게 먹어요": "채소·과일 적게 먹음",
+    "생선을 거의 안 먹어요": "생선 거의 안 먹음",
+    "고기를 거의 안 먹어요": "고기 거의 안 먹음",
+    "우유·유제품을 거의 안 먹어요": "유제품 거의 안 먹음",
+  },
+  sunlight: { "하루 30분 이상": "햇빛 30분 이상", "하루 10~30분": "햇빛 10~30분", "거의 안 쬐어요": "햇빛 거의 안 쬠" },
+  exercise: { "주 3회 이상": "운동 주 3회 이상", "주 1~2회": "운동 주 1~2회", "거의 안 해요": "운동 거의 안 함" },
+  habits: {
+    "술을 자주 마셔요": "잦은 음주",
+    "담배를 피워요": "흡연",
+    "커피를 하루 3잔 이상 마셔요": "커피 하루 3잔 이상",
+    "스트레스를 많이 받아요": "스트레스 많음",
+    "화면을 오래 봐요": "화면 오래 봄",
+  },
+} as const satisfies {
+  meals: Record<(typeof MEAL_PATTERNS)[number], string>;
+  dietGaps: Record<(typeof DIET_GAPS)[number], string>;
+  sunlight: Record<(typeof SUNLIGHT_LEVELS)[number], string>;
+  exercise: Record<(typeof EXERCISE_LEVELS)[number], string>;
+  habits: Record<(typeof HABITS)[number], string>;
+};
+
+// 설문 답변 전체를 짧은 꼬리표로 바꾼다. 드시는 약 이름은 공유 링크에 담기므로 '드시는 약 있음'으로만 적는다.
+export function answerChips(a: {
+  ageGroup?: (typeof AGE_GROUPS)[number];
+  sex?: (typeof SEXES)[number];
+  pregnant?: boolean;
+  concerns: readonly ConcernId[];
+  meals?: (typeof MEAL_PATTERNS)[number];
+  dietGaps: readonly (typeof DIET_GAPS)[number][];
+  sunlight?: (typeof SUNLIGHT_LEVELS)[number];
+  exercise?: (typeof EXERCISE_LEVELS)[number];
+  habits: readonly (typeof HABITS)[number][];
+  medicationTypes: readonly (typeof MEDICATION_TYPES)[number][];
+  medications: string;
+  currentSupplements: readonly (typeof CURRENT_SUPPLEMENTS)[number][];
+  pillLimit?: (typeof PILL_LIMITS)[number];
+}): string[] {
+  const items = [
+    a.ageGroup,
+    a.sex,
+    a.sex === "여성" && a.pregnant && "임신 중·계획",
+    ...a.concerns.map((id) => CONCERNS.find((c) => c.id === id)!.label),
+    a.meals && ANSWER_SHORT.meals[a.meals],
+    ...a.dietGaps.map((d) => ANSWER_SHORT.dietGaps[d]),
+    a.sunlight && ANSWER_SHORT.sunlight[a.sunlight],
+    a.exercise && ANSWER_SHORT.exercise[a.exercise],
+    ...a.habits.map((h) => ANSWER_SHORT.habits[h]),
+    (a.medicationTypes.length > 0 || a.medications.trim()) && "드시는 약 있음",
+    ...a.currentSupplements.map((s) => `${s} 복용 중`),
+    a.pillLimit && a.pillLimit !== "상관없어요" && a.pillLimit,
+  ];
+  return items.filter((item): item is string => Boolean(item));
+}
 
 // 추천 요청 입력. 라우트 핸들러에서 요청 본문을 검증할 때 쓴다.
 // 생활 습관 항목은 기본값이 있어서 빠져 있어도 요청이 실패하지 않는다.

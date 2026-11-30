@@ -1,4 +1,4 @@
-import { CONCERNS, type ConcernId, type RecommendInput, type RecommendationResult, type SupplementInfo } from "./schema";
+import { ANSWER_SHORT, CONCERNS, type ConcernId, type RecommendInput, type RecommendationResult, type SupplementInfo } from "./schema";
 
 export type SupplementRecord = SupplementInfo & { id: string; concerns: ConcernId[] };
 
@@ -308,70 +308,188 @@ const ALREADY_TAKING: Record<RecommendInput["currentSupplements"][number], strin
 // 하루에 먹을 수 있는 개수 답변에 맞춘 최대 추천 수.
 const PILL_LIMIT_COUNT = { "하루 1~2알": 2, "하루 3~4알": 3, 상관없어요: 4 } as const;
 
-// ANTHROPIC_API_KEY 없이 실행할 때 쓰는 규칙 기반 추천.
-// 고른 고민과 많이 겹치는 영양제를 우선으로, 나이·생활 습관·임신 여부에 따라 몇 가지를 보정한다.
+// 설문 답변 하나가 어떤 영양제를 얼마나 밀어주는지와 그 이유.
+// must: 이 답변 때문에 꼭 챙겨야 할 영양제가 있으면, 자리가 남는 한 결과에 하나는 들어가게 한다.
+// (예: '햇빛을 거의 안 쬐어요'를 골랐는데 비타민D가 빠지면 설문 안내와 결과가 어긋나 보인다.)
+type Signal = {
+  answer: string;
+  must?: boolean;
+  boosts: Record<string, { score: number; reason: string }>;
+};
+
+// 고민 하나와 맞으면 10점. must 신호는 고민 하나와 비슷한 무게로 둬서 고민과 생활 습관이 함께 반영되게 한다.
+const CONCERN_SCORE = 10;
+
+function signalsOf(input: RecommendInput): Signal[] {
+  const signals: (Signal | false)[] = [
+    input.sunlight === "거의 안 쬐어요" && {
+      answer: ANSWER_SHORT.sunlight[input.sunlight],
+      must: true,
+      boosts: { "vitamin-d": { score: 10, reason: "햇빛을 거의 쬐지 않으면 몸에서 비타민D를 만들기 어려워요." } },
+    },
+    input.sunlight === "하루 10~30분" && {
+      answer: ANSWER_SHORT.sunlight[input.sunlight],
+      boosts: { "vitamin-d": { score: 3, reason: "햇빛 쬐는 시간이 짧은 편이라 비타민D가 모자라기 쉬워요." } },
+    },
+    input.dietGaps.includes("생선을 거의 안 먹어요") && {
+      answer: ANSWER_SHORT.dietGaps["생선을 거의 안 먹어요"],
+      must: true,
+      boosts: { omega3: { score: 10, reason: "생선을 잘 먹지 않으면 오메가3가 부족하기 쉬워요." } },
+    },
+    input.dietGaps.includes("고기를 거의 안 먹어요") && {
+      answer: ANSWER_SHORT.dietGaps["고기를 거의 안 먹어요"],
+      must: true,
+      boosts: {
+        iron: { score: 7, reason: "고기를 잘 먹지 않으면 철분이 부족해지기 쉬워요." },
+        "vitamin-b": { score: 7, reason: "고기를 잘 먹지 않으면 비타민B12가 부족해지기 쉬워요." },
+      },
+    },
+    input.dietGaps.includes("우유·유제품을 거의 안 먹어요") && {
+      answer: ANSWER_SHORT.dietGaps["우유·유제품을 거의 안 먹어요"],
+      must: true,
+      boosts: { calcium: { score: 9, reason: "우유·유제품을 잘 먹지 않으면 칼슘이 부족해지기 쉬워요." } },
+    },
+    input.dietGaps.includes("채소·과일을 적게 먹어요") && {
+      answer: ANSWER_SHORT.dietGaps["채소·과일을 적게 먹어요"],
+      must: true,
+      boosts: {
+        multivitamin: { score: 7, reason: "채소·과일이 적은 식단에서 기본 비타민·미네랄을 채우는 데 좋아요." },
+        "vitamin-c": { score: 7, reason: "채소·과일을 적게 먹으면 비타민C가 부족해지기 쉬워요." },
+      },
+    },
+    input.meals === "자주 거르거나 불규칙해요" && {
+      answer: ANSWER_SHORT.meals[input.meals],
+      must: true,
+      boosts: { multivitamin: { score: 9, reason: "식사가 고르지 않을 때 기본 비타민·미네랄을 채우는 데 좋아요." } },
+    },
+    input.meals === "가끔 거르는 편이에요" && {
+      answer: ANSWER_SHORT.meals[input.meals],
+      boosts: { multivitamin: { score: 4, reason: "식사를 거르는 날의 기본 비타민·미네랄을 채우는 데 좋아요." } },
+    },
+    input.exercise === "주 3회 이상" && {
+      answer: ANSWER_SHORT.exercise[input.exercise],
+      boosts: { magnesium: { score: 4, reason: "운동을 자주 한다면 근육 기능에 필요한 마그네슘을 챙겨볼 만해요." } },
+    },
+    input.habits.includes("술을 자주 마셔요") && {
+      answer: ANSWER_SHORT.habits["술을 자주 마셔요"],
+      must: true,
+      boosts: {
+        "milk-thistle": { score: 10, reason: "술을 자주 마신다면 간 건강을 함께 챙겨볼 만해요." },
+        "vitamin-b": { score: 4, reason: "술을 자주 마시면 비타민B군이 부족해지기 쉬워요." },
+      },
+    },
+    input.habits.includes("담배를 피워요") && {
+      answer: ANSWER_SHORT.habits["담배를 피워요"],
+      must: true,
+      boosts: { "vitamin-c": { score: 8, reason: "담배를 피우면 비타민C가 더 많이 필요해요." } },
+    },
+    input.habits.includes("스트레스를 많이 받아요") && {
+      answer: ANSWER_SHORT.habits["스트레스를 많이 받아요"],
+      must: true,
+      boosts: {
+        magnesium: { score: 7, reason: "스트레스로 긴장이 잦다면 신경 기능에 필요한 마그네슘을 챙겨볼 만해요." },
+        "vitamin-b": { score: 4, reason: "비타민B군은 신경이 제 기능을 하는 데 필요해요." },
+      },
+    },
+    input.habits.includes("화면을 오래 봐요") && {
+      answer: ANSWER_SHORT.habits["화면을 오래 봐요"],
+      must: true,
+      boosts: {
+        lutein: { score: 10, reason: "화면을 오래 보면 눈이 쉽게 지쳐요. 루테인은 황반 색소 밀도 유지에 도움을 줘요." },
+        omega3: { score: 4, reason: "화면을 오래 보면 눈이 마르기 쉬워요. 오메가3는 건조한 눈 개선에 도움을 줄 수 있어요." },
+      },
+    },
+    OLDER_AGE_GROUPS.includes(input.ageGroup) && {
+      answer: input.ageGroup,
+      boosts: Object.fromEntries(
+        ["vitamin-d", "calcium", "glucosamine"].map((id) => [
+          id,
+          { score: 3, reason: `${input.ageGroup}에는 뼈 건강을 챙기는 것이 좋아요.` },
+        ]),
+      ),
+    },
+  ];
+  return signals.filter((signal): signal is Signal => Boolean(signal));
+}
+
+// 드시는 약·임신·이미 먹는 영양제 때문에 기본 추천에서 빼는 영양제와 그 이유.
+function exclusionsOf(input: RecommendInput, pregnant: boolean) {
+  const excluded = new Map<string, string>();
+  const exclude = (ids: string[], why: string) => ids.forEach((id) => excluded.has(id) || excluded.set(id, why));
+  if (input.medicationTypes.some((m) => m.startsWith("혈액을 묽게"))) {
+    // 출혈 위험이나 약효 변화 때문에 상담이 필요한 원료
+    exclude(["omega3", "coq10", "glucosamine", "red-ginseng"], "혈액을 묽게 하는 약을 드셔서");
+  }
+  if (input.medicationTypes.includes("당뇨약")) exclude(["red-ginseng"], "당뇨약을 드셔서");
+  if (input.medicationTypes.includes("혈압약")) exclude(["coq10"], "혈압약을 드셔서");
+  // 철분은 임신 중 고용량 여부를 의사가 정해야 하고, 코엔자임Q10은 임신 중 피해야 한다.
+  if (pregnant) exclude(["iron", "coq10"], "임신 중이라");
+  // 이미 먹는 영양제는 따로 안내하므로 이유를 비워 둔다.
+  for (const name of input.currentSupplements) exclude(ALREADY_TAKING[name], "");
+  return excluded;
+}
+
+// 끝 글자에 받침이 있으면 "은", 없으면 "는" (글루코사민은, 코엔자임Q10은, 홍삼은)
+function withTopic(word: string) {
+  const last = word.at(-1) ?? "";
+  const code = last.charCodeAt(0) - 0xac00;
+  const batchim =
+    code >= 0 && code < 11172 ? code % 28 !== 0 : /[0-9]/.test(last) ? "013678".includes(last) : /[LMNR]/i.test(last);
+  return `${word}${batchim ? "은" : "는"}`;
+}
+
+// 드시는 약에 맞춘 주의사항. 일반적인 복용 간격 안내만 하고 약을 바꾸라는 말은 하지 않는다.
+const MEDICATION_CAUTIONS: Partial<Record<RecommendInput["medicationTypes"][number], string>> = {
+  갑상선약: "갑상선약은 칼슘·철분·마그네슘과 함께 먹으면 약 흡수가 줄 수 있어요. 시간 간격을 약사에게 확인하세요.",
+  "위장약 (위산 억제제)": "위산 억제제를 오래 드시면 비타민B12·칼슘·철분 흡수가 줄 수 있어요. 약사와 상의해 보세요.",
+  콜레스테롤약: "콜레스테롤약을 드신다면 새 영양제를 시작하기 전에 의사나 약사에게 알려 주세요.",
+};
+
+// ANTHROPIC_API_KEY 없이 실행하거나 AI를 쓸 수 없을 때 쓰는 규칙 기반 추천.
+// 고른 건강 고민과 식사·햇빛·운동·생활 습관 답변을 모두 점수에 넣고,
+// 고른 고민마다, 그리고 꼭 챙겨야 할 생활 습관마다 자리가 남는 한 한 가지씩은 결과에 들어가게 한다.
 export function recommendFromDb(input: RecommendInput): RecommendationResult {
-  const older = OLDER_AGE_GROUPS.includes(input.ageGroup);
   const pregnant = input.sex === "여성" && input.pregnant;
-  const taking = new Set(input.currentSupplements.flatMap((name) => ALREADY_TAKING[name]));
-  const littleSun = input.sunlight === "거의 안 쬐어요";
-  const noFish = input.dietGaps.includes("생선을 거의 안 먹어요");
-  const fewVegetables = input.dietGaps.includes("채소·과일을 적게 먹어요");
-  const irregularMeals = input.meals === "자주 거르거나 불규칙해요";
-  const drinks = input.habits.includes("술을 자주 마셔요");
-  const screens = input.habits.includes("화면을 오래 봐요");
-  const takesBloodThinner = input.medicationTypes.some((m) => m.startsWith("혈액을 묽게"));
-  const takesDiabetesMed = input.medicationTypes.includes("당뇨약");
-  const takesBloodPressureMed = input.medicationTypes.includes("혈압약");
+  const signals = signalsOf(input);
+  const excluded = exclusionsOf(input, pregnant);
 
-  const scored = SAMPLE_SUPPLEMENTS.map((supplement) => {
-    const matched = supplement.concerns.filter((id) => input.concerns.includes(id));
-    const extraReasons: string[] = [];
-    let score = matched.length * 10;
-    // 나이가 들수록 뼈 건강 영양제가 더 중요해진다.
-    if (older && supplement.concerns.includes("bones")) score += 3;
-    if (littleSun && supplement.id === "vitamin-d") {
-      score += 8;
-      extraReasons.push("햇빛을 거의 쬐지 않으면 몸에서 비타민D를 만들기 어려워요.");
-    }
-    if (noFish && supplement.id === "omega3") {
-      score += 6;
-      extraReasons.push("생선을 잘 먹지 않으면 오메가3가 부족하기 쉬워요.");
-    }
-    if ((fewVegetables || irregularMeals) && supplement.id === "multivitamin") {
-      score += 6;
-      extraReasons.push("식사가 고르지 않을 때 기본 비타민·미네랄을 채우는 데 좋아요.");
-    }
-    if (drinks && supplement.id === "milk-thistle") score += 4;
-    if (screens && supplement.id === "lutein") score += 4;
-    // 철분은 임신 중 고용량 여부를 의사가 정해야 해서 기본 추천에서는 뺀다.
-    if (pregnant && supplement.id === "iron") score = 0;
-    // 혈액을 묽게 하는 약과 오메가3는 출혈 위험 때문에 기본 추천에서 뺀다.
-    if (takesBloodThinner && supplement.id === "omega3") score = 0;
-    // 약과 함께 먹을 때 상담이 필요한 원료도 기본 추천에서 뺀다.
-    if (takesBloodThinner && ["coq10", "glucosamine", "red-ginseng"].includes(supplement.id)) score = 0;
-    if (takesDiabetesMed && supplement.id === "red-ginseng") score = 0;
-    if (takesBloodPressureMed && supplement.id === "coq10") score = 0;
-    // 임신 중 섭취를 피해야 하는 원료
-    if (pregnant && supplement.id === "coq10") score = 0;
-    if (taking.has(supplement.id)) score = 0;
-    return { supplement, matched, extraReasons, score };
-  })
+  const scored = SAMPLE_SUPPLEMENTS.filter((s) => !excluded.has(s.id))
+    .map((supplement) => {
+      const matched = supplement.concerns.filter((id) => input.concerns.includes(id));
+      const hits = signals.filter((signal) => signal.boosts[supplement.id]);
+      const score =
+        matched.length * CONCERN_SCORE + hits.reduce((sum, signal) => sum + signal.boosts[supplement.id].score, 0);
+      return { supplement, matched, hits, score };
+    })
     .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, Math.min(PILL_LIMIT_COUNT[input.pillLimit ?? "상관없어요"], pregnant ? 3 : 4));
+    .sort((a, b) => b.score - a.score);
 
-  const recommendations: RecommendationResult["recommendations"] = scored.map(
-    ({ supplement, matched, extraReasons }, index) => {
+  const limit = Math.min(PILL_LIMIT_COUNT[input.pillLimit ?? "상관없어요"], pregnant ? 3 : 4);
+  const chosen: typeof scored = [];
+  const add = (candidate: (typeof scored)[number] | undefined) => {
+    if (candidate && chosen.length < limit && !chosen.includes(candidate)) chosen.push(candidate);
+  };
+  // 1) 고른 고민마다 하나씩 2) 꼭 챙겨야 할 생활 습관마다 하나씩 3) 남은 자리는 점수 순으로
+  for (const concern of input.concerns) {
+    if (!chosen.some((c) => c.matched.includes(concern))) add(scored.find((c) => c.matched.includes(concern)));
+  }
+  for (const signal of signals.filter((s) => s.must)) {
+    if (!chosen.some((c) => c.hits.includes(signal))) add(scored.find((c) => c.hits.includes(signal)));
+  }
+  scored.forEach(add);
+  chosen.sort((a, b) => b.score - a.score);
+
+  const recommendations: RecommendationResult["recommendations"] = chosen.map(
+    ({ supplement, matched, hits }, index) => {
       const labels = matched.map((id) => CONCERNS.find((c) => c.id === id)!.label);
       const reasons = [
         labels.length > 0 && `고르신 '${labels.join("', '")}' 고민에 도움이 될 수 있어요.`,
-        ...extraReasons,
+        ...new Set(hits.map((signal) => signal.boosts[supplement.id].reason)),
       ].filter(Boolean);
       return {
         ...toInfo(supplement),
         id: supplement.id,
-        reason: reasons.length > 0 ? reasons.join(" ") : `${input.ageGroup}에는 뼈 건강을 챙기는 것이 좋아요.`,
+        reason: reasons.join(" "),
         priority: index < 2 ? "high" : "medium",
       };
     },
@@ -387,39 +505,60 @@ export function recommendFromDb(input: RecommendInput): RecommendationResult {
   }
 
   const medications = [...input.medicationTypes, input.medications].filter(Boolean);
-  const generalCautions = [
-    "영양제는 식사를 대신하지 않아요. 한 번에 여러 가지를 시작하기보다 하나씩 늘려가세요.",
-  ];
-  if (input.currentSupplements.length > 0) {
-    generalCautions.unshift(
-      `이미 드시는 영양제(${input.currentSupplements.join(", ")})와 성분이 겹치지 않는지 라벨을 한 번 확인하세요.`,
-    );
-  }
-  if (medications.length > 0) {
-    generalCautions.unshift(
-      `복용 중인 약(${medications.join(", ")})이 있으니, 영양제를 시작하기 전에 약사나 의사에게 함께 먹어도 되는지 꼭 확인하세요.`,
-    );
-  }
-  if (pregnant) {
-    generalCautions.unshift("임신 중에는 어떤 영양제든 시작하기 전에 담당 의사와 상의하세요.");
+  // 약·임신·이미 먹는 영양제 때문에 뺀 영양제 중, 고민이나 생활 습관과 맞아서 원래는 추천됐을 것들을 알려준다.
+  const droppedByReason = new Map<string, string[]>();
+  for (const supplement of SAMPLE_SUPPLEMENTS) {
+    const why = excluded.get(supplement.id);
+    const relevant =
+      supplement.concerns.some((id) => input.concerns.includes(id)) || signals.some((s) => s.boosts[supplement.id]);
+    if (why && relevant) droppedByReason.set(why, [...(droppedByReason.get(why) ?? []), supplement.name.split(" (")[0]]);
   }
 
-  const lifestyleTips = [
-    littleSun && "하루 10~20분 정도 햇빛을 쬐며 걸어보세요. 비타민D를 만드는 데 도움이 돼요.",
-    irregularMeals && "식사를 거르지 않는 것이 영양제보다 먼저예요. 간단하게라도 세 끼를 챙겨보세요.",
-    fewVegetables && "끼니마다 채소 반찬을 한 가지씩 더해보세요.",
-    noFish && "고등어·연어 같은 등푸른생선을 일주일에 두 번 정도 드셔보세요.",
-    input.exercise === "거의 안 해요" && "가벼운 걷기부터 시작해 하루 30분 움직이는 것을 목표로 해보세요.",
-    drinks && "술은 횟수와 양을 줄이는 것이 간 건강에 가장 중요해요.",
+  const generalCautions = [
+    pregnant && "임신 중에는 어떤 영양제든 시작하기 전에 담당 의사와 상의하세요.",
+    medications.length > 0 &&
+      `복용 중인 약(${medications.join(", ")})이 있으니, 영양제를 시작하기 전에 약사나 의사에게 함께 먹어도 되는지 꼭 확인하세요.`,
+    ...[...droppedByReason].map(([why, names]) => `${why} ${withTopic(names.join(", "))} 추천에서 뺐어요.`),
+    ...input.medicationTypes.map((m) => MEDICATION_CAUTIONS[m]),
+    input.currentSupplements.length > 0 &&
+      `이미 드시는 영양제(${input.currentSupplements.join(", ")})와 성분이 겹치지 않는지 라벨을 한 번 확인하세요.`,
     input.habits.includes("커피를 하루 3잔 이상 마셔요") &&
       "커피는 철분·칼슘 흡수를 방해할 수 있어 영양제와 1~2시간 간격을 두세요.",
+    "영양제는 식사를 대신하지 않아요. 한 번에 여러 가지를 시작하기보다 하나씩 늘려가세요.",
+  ].filter((caution): caution is string => Boolean(caution));
+
+  const lifestyleTips = [
+    input.sunlight === "거의 안 쬐어요" && "하루 10~20분 정도 햇빛을 쬐며 걸어보세요. 비타민D를 만드는 데 도움이 돼요.",
+    input.meals === "자주 거르거나 불규칙해요" &&
+      "식사를 거르지 않는 것이 영양제보다 먼저예요. 간단하게라도 세 끼를 챙겨보세요.",
+    input.habits.includes("화면을 오래 봐요") && "화면을 20분 보면 20초쯤 먼 곳을 바라보며 눈을 쉬게 해주세요.",
+    input.habits.includes("술을 자주 마셔요") && "술은 횟수와 양을 줄이는 것이 간 건강에 가장 중요해요.",
+    input.habits.includes("담배를 피워요") && "금연은 어떤 영양제보다 건강에 큰 도움이 돼요. 보건소 금연클리닉을 이용해 보세요.",
+    input.dietGaps.includes("채소·과일을 적게 먹어요") && "끼니마다 채소 반찬을 한 가지씩 더해보세요.",
+    input.dietGaps.includes("생선을 거의 안 먹어요") && "고등어·연어 같은 등푸른생선을 일주일에 두 번 정도 드셔보세요.",
+    input.exercise === "거의 안 해요" && "가벼운 걷기부터 시작해 하루 30분 움직이는 것을 목표로 해보세요.",
+    input.habits.includes("스트레스를 많이 받아요") && "잠들기 전 30분은 화면을 끄고 가볍게 몸을 풀어보세요.",
   ].filter((tip): tip is string => Boolean(tip));
 
+  // 결과에 실제로 반영된 생활 습관 답변을 요약 문장에 적는다.
+  const usedAnswers = [
+    ...new Set(signals.filter((s) => chosen.some((c) => c.hits.includes(s)) && s.answer !== input.ageGroup).map((s) => s.answer)),
+  ];
+  const concernLabels = input.concerns.map((id) => CONCERNS.find((c) => c.id === id)!.label);
+  const summary = [
+    `${input.ageGroup} ${input.sex}, '${concernLabels.join("', '")}' 고민`,
+    usedAnswers.length > 0 && `에 '${usedAnswers.join("', '")}'까지 함께 보고`,
+    usedAnswers.length === 0 && "을 보고",
+    ` 고른 추천 ${recommendations.length}가지예요.`,
+  ]
+    .filter(Boolean)
+    .join("");
+
   return {
-    summary: `${input.ageGroup} ${input.sex}에게 맞춘 기본 추천 ${recommendations.length}가지예요.`,
+    summary,
     recommendations,
     generalCautions,
-    lifestyleTips: lifestyleTips.length > 0 ? lifestyleTips : ["물을 충분히 마시고, 잠을 7시간 정도 자는 것이 기본이에요."],
+    lifestyleTips: lifestyleTips.length > 0 ? lifestyleTips.slice(0, 4) : ["물을 충분히 마시고, 잠을 7시간 정도 자는 것이 기본이에요."],
   };
 }
 

@@ -30,6 +30,22 @@ export const AREA_LABEL: Record<BodyArea, string> = {
   energy: "활력",
 };
 
+// 켜진 부위는 실제 장기와 비슷한 색으로 칠하고 은은하게 빛나게, 꺼진 부위는 옅은 윤곽만 남긴다.
+export const ORGAN_COLOR: Record<BodyArea, { fill: string; stroke: string }> = {
+  brain: { fill: "#f7b3c2", stroke: "#c4506f" },
+  eyes: { fill: "#ffffff", stroke: "#2f6fd6" },
+  mouth: { fill: "#e8697a", stroke: "#b23a4c" },
+  skin: { fill: "#fbd5bf", stroke: "#e07a52" },
+  blood: { fill: "#e5484d", stroke: "#a51d24" },
+  muscle: { fill: "#de7a62", stroke: "#a8452f" },
+  liver: { fill: "#b6533a", stroke: "#7c2f1d" },
+  gut: { fill: "#f4ad8a", stroke: "#c46a43" },
+  womb: { fill: "#ee93bd", stroke: "#b8487c" },
+  bones: { fill: "#fbf3dc", stroke: "#a88a4a" },
+  immunity: { fill: "none", stroke: "#16a34a" },
+  energy: { fill: "#facc15", stroke: "#facc15" },
+};
+
 // text: 한 줄 요약, detail: 왜·어떻게 도움이 되는지 덧붙이는 설명
 export type BodyBenefit = { area: BodyArea; text: string; detail?: string };
 

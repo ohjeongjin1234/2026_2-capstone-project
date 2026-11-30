@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SupplementRecord } from "@/lib/supplement-db";
-import { AREA_LABEL, BLURB, BODY_BENEFITS, type BodyArea } from "./body-benefits";
+import { AREA_LABEL, BLURB, BODY_BENEFITS, ORGAN_COLOR, type BodyArea } from "./body-benefits";
 
 // 부위별 번호 배지 자리와, 배지에서 선을 그어 가리킬 지점 (viewBox 0 0 200 400 기준).
 // 면역·활력처럼 몸 전체에 해당하는 부위는 가리킬 지점이 없다.
@@ -18,23 +18,6 @@ const SPOT: Record<BodyArea, { badge: [number, number]; target?: [number, number
   immunity: { badge: [24, 96] },
   energy: { badge: [176, 262] },
 };
-
-// 켜진 부위는 실제 장기와 비슷한 색으로 칠하고 은은하게 빛나게, 꺼진 부위는 옅은 윤곽만 남긴다.
-const ORGAN_COLOR: Record<BodyArea, { fill: string; stroke: string }> = {
-  brain: { fill: "#f7b3c2", stroke: "#c4506f" },
-  eyes: { fill: "#ffffff", stroke: "#2f6fd6" },
-  mouth: { fill: "#e8697a", stroke: "#b23a4c" },
-  skin: { fill: "#fbd5bf", stroke: "#e07a52" },
-  blood: { fill: "#e5484d", stroke: "#a51d24" },
-  muscle: { fill: "#de7a62", stroke: "#a8452f" },
-  liver: { fill: "#b6533a", stroke: "#7c2f1d" },
-  gut: { fill: "#f4ad8a", stroke: "#c46a43" },
-  womb: { fill: "#ee93bd", stroke: "#b8487c" },
-  bones: { fill: "#fbf3dc", stroke: "#a88a4a" },
-  immunity: { fill: "none", stroke: "#16a34a" },
-  energy: { fill: "#facc15", stroke: "#facc15" },
-};
-
 
 // 이름 끝 글자에 받침이 있으면 "이", 없으면 "가"를 붙인다. (마그네슘이, 비타민D가, 오메가3이)
 function withSubject(name: string) {

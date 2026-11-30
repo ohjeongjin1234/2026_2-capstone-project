@@ -12,7 +12,14 @@ function shortName(name: string) {
   return name.split(" (")[0];
 }
 
-export default function SupplementDesk3D({ supplements }: { supplements: SupplementRecord[] }) {
+// initialId: 추천 결과 등에서 '3D로 먹어 보기'로 들어오면 그 영양제 병을 바로 집어 준다.
+export default function SupplementDesk3D({
+  supplements,
+  initialId,
+}: {
+  supplements: SupplementRecord[];
+  initialId?: string;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<DeskScene | null>(null);
   const [stage, setStage] = useState<Stage>("loading");
@@ -45,8 +52,10 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
           window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         );
         scene.current = instance;
+        if (initialId) void instance.pick(initialId);
       } catch {
         setStage("unsupported");
+        if (initialId) setSelectedId(initialId);
       }
     })();
 
@@ -55,7 +64,7 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
       instance?.dispose();
       scene.current = null;
     };
-  }, [supplements]);
+  }, [supplements, initialId]);
 
   const selected = supplements.find((s) => s.id === selectedId) ?? null;
   const hovered = supplements.find((s) => s.id === hoverId) ?? null;
@@ -124,37 +133,36 @@ export default function SupplementDesk3D({ supplements }: { supplements: Supplem
 
         {/* 먹고 나면 3D 장면 위에 몸 그림을 띄운다. 넓은 화면은 오른쪽, 좁은 화면은 아래쪽. */}
         {info && stage === "eaten" && (
-          <div className="no-scrollbar absolute inset-x-3 bottom-3 max-h-[calc(100%-5.5rem)] motion-safe:animate-[banner-in_0.5s_ease_both] overflow-y-auto rounded-[2rem] lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-auto lg:w-[420px] lg:motion-safe:animate-[desk-info_0.5s_ease_both]">
+          <div className="no-scrollbar absolute inset-x-3 bottom-3 flex max-h-[calc(100%-5.5rem)] motion-safe:animate-[banner-in_0.5s_ease_both] flex-col gap-3 overflow-y-auto rounded-[2rem] lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-auto lg:w-[420px] lg:motion-safe:animate-[desk-info_0.5s_ease_both]">
             {info}
+            <ActionButton primary disabled={busy} onClick={() => void scene.current?.putDown()}>
+              다른 영양제 고르기
+            </ActionButton>
           </div>
         )}
-      </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        {stage === "held" && (
-          <ActionButton primary disabled={busy} onClick={() => void scene.current?.openLid()}>
-            뚜껑 열기
-          </ActionButton>
-        )}
-        {stage === "opened" && (
-          <ActionButton primary disabled={busy} onClick={() => void scene.current?.pour()}>
-            손바닥에 털기
-          </ActionButton>
-        )}
-        {stage === "poured" && (
-          <ActionButton primary disabled={busy} onClick={() => void scene.current?.eat()}>
-            먹기
-          </ActionButton>
-        )}
-        {(stage === "poured" || stage === "eaten") && (
-          <ActionButton primary={stage === "eaten"} disabled={busy} onClick={() => void scene.current?.putDown()}>
-            다른 영양제 고르기
-          </ActionButton>
-        )}
-        {(stage === "held" || stage === "opened") && (
-          <ActionButton disabled={busy} onClick={() => void scene.current?.putDown()}>
-            내려놓기
-          </ActionButton>
+        {/* 다음에 누를 버튼은 그래픽 안 아래쪽 가운데에 띄워, 화면을 내리지 않아도 바로 보이게 한다. */}
+        {(stage === "held" || stage === "opened" || stage === "poured") && (
+          <div className="absolute inset-x-3 bottom-4 flex flex-wrap items-center justify-center gap-2 motion-safe:animate-[banner-in_0.3s_ease_both]">
+            {stage === "held" && (
+              <ActionButton primary disabled={busy} onClick={() => void scene.current?.openLid()}>
+                뚜껑 열기
+              </ActionButton>
+            )}
+            {stage === "opened" && (
+              <ActionButton primary disabled={busy} onClick={() => void scene.current?.pour()}>
+                손바닥에 털기
+              </ActionButton>
+            )}
+            {stage === "poured" && (
+              <ActionButton primary disabled={busy} onClick={() => void scene.current?.eat()}>
+                먹기
+              </ActionButton>
+            )}
+            <ActionButton disabled={busy} onClick={() => void scene.current?.putDown()}>
+              {stage === "poured" ? "다른 영양제 고르기" : "내려놓기"}
+            </ActionButton>
+          </div>
         )}
       </div>
 
@@ -213,7 +221,7 @@ function ActionButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-14 items-center gap-2 rounded-2xl px-7 text-lg font-semibold disabled:opacity-60 ${
+      className={`flex h-14 shrink-0 items-center justify-center gap-2 rounded-2xl px-7 text-lg font-semibold shadow-card disabled:opacity-60 ${
         primary
           ? "bg-brand text-white hover:bg-brand-dark"
           : "border border-line bg-white text-foreground hover:bg-surface"

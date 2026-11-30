@@ -7,6 +7,8 @@ type SupplementCardProps = {
   rank?: number;
   // 영양제 상세 페이지 주소. 있으면 카드 아래에 '자세히 보기' 링크를 보여준다.
   href?: string;
+  // 3D 책상에서 이 영양제를 바로 집는 주소. 추천 이유를 몸 그림으로 확인하게 이어준다.
+  deskHref?: string;
 };
 
 const PRIORITY_LABEL = {
@@ -14,7 +16,7 @@ const PRIORITY_LABEL = {
   medium: "필요하면 더해보세요",
 } as const;
 
-export default function SupplementCard({ supplement, rank, href }: SupplementCardProps) {
+export default function SupplementCard({ supplement, rank, href, deskHref }: SupplementCardProps) {
   return (
     <article className="flex flex-col gap-5 rounded-3xl border border-line/80 bg-white p-6 sm:p-7">
       <header className="flex items-start gap-4">
@@ -94,10 +96,25 @@ export default function SupplementCard({ supplement, rank, href }: SupplementCar
         </section>
       )}
 
-      {href && (
-        <Link href={href} className="self-start text-base font-semibold text-brand underline-offset-4 hover:underline">
-          {supplement.name} 자세히 보기 →
-        </Link>
+      {(href || deskHref) && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          {deskHref && (
+            <Link
+              href={deskHref}
+              className="flex h-12 items-center gap-2 rounded-2xl bg-mint px-5 text-base font-semibold text-brand hover:bg-brand-soft"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z M4 7.5 12 12l8-4.5M12 12v9" strokeLinejoin="round" />
+              </svg>
+              3D로 먹어 보고 몸 어디에 좋은지 보기
+            </Link>
+          )}
+          {href && (
+            <Link href={href} className="text-base font-semibold text-brand underline-offset-4 hover:underline">
+              {supplement.name} 자세히 보기 →
+            </Link>
+          )}
+        </div>
       )}
     </article>
   );
