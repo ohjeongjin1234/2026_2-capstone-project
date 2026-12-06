@@ -55,7 +55,26 @@ export const INFO_LINKS = [
 
 // 친구 사이트. /family 페이지 카드와 푸터의 접이식 목록에 함께 쓴다.
 export const FAMILY_SITES = [
+  { name: "detourai.co.kr", href: "https://detourai.co.kr" },
+  { name: "itcert-study.kr", href: "https://itcert-study.kr" },
   { name: "refrirecipe.kr", href: "https://refrirecipe.kr" },
+  { name: "mustock.kr", href: "https://mustock.kr" },
+  { name: "meowbow.co.kr", href: "https://meowbow.co.kr" },
+  { name: "zombisurvival.com", href: "https://zombisurvival.com" },
+  { name: "pianote.kr", href: "https://pianote.kr" },
+  { name: "internetmuseum.kr", href: "https://internetmuseum.kr" },
+  { name: "msgcase.kr", href: "https://msgcase.kr" },
+  { name: "giftfinder.kr", href: "https://giftfinder.kr" },
+  { name: "capsulepop.co.kr", href: "https://capsulepop.co.kr" },
+  { name: "whereto.co.kr", href: "https://whereto.co.kr" },
+  { name: "salarytinythief.com", href: "https://www.salarytinythief.com" },
+  { name: "seeunext.co.kr", href: "https://www.seeunext.co.kr" },
+  { name: "bcourse.co.kr", href: "https://bcourse.co.kr" },
+  { name: "goblin-suriver.kr", href: "https://www.goblin-suriver.kr" },
+  { name: "tripdart.kr", href: "https://tripdart.kr" },
+  { name: "lasttrain.kr", href: "https://lasttrain.kr" },
+  { name: "1q2w3e4r5t.com", href: "https://1q2w3e4r5t.com" },
+  { name: "carryaout.co.kr", href: "https://www.carryaout.co.kr" },
   { name: "oneclickai.co.kr", href: "https://oneclickai.co.kr" },
 ] as const;
 
