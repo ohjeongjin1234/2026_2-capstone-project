@@ -30,7 +30,7 @@ function withSubject(name: string) {
   return `${name}${batchim ? "이" : "가"}`;
 }
 
-// "제품에 표시된 1일 섭취량 (보통 1일 1정)" → "보통 1일 1정", "1일 10~15mg (임신 중에는…)" → "1일 10~15mg"
+// "제품에 표시된 1일 섭취량 (보통 1일 1정)" → "보통 1일 1정", "1일 400~2,000IU (상한 4,000IU)" → "1일 400~2,000IU"
 function shortIntake(intake: string) {
   const [main, extra] = intake.split(" (");
   return main.startsWith("제품") && extra ? extra.replace(/\)$/, "") : main;

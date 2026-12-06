@@ -1,5 +1,5 @@
 // 영양제 가이드 글. 사람이 읽고 바로 써먹을 수 있는 내용을 직접 정리해 둔다.
-// 수치는 「한국인 영양소 섭취기준(2020)」과 식품의약품안전처 건강기능식품 기준을 따른다.
+// 수치는 「한국인 영양소 섭취기준(2025)」과 식품의약품안전처 건강기능식품 기준을 따른다.
 
 export type GuideBlock =
   | { type: "p"; text: string }
@@ -21,7 +21,7 @@ export type Guide = {
   next: { href: string; label: string };
 };
 
-export const KDRI = "보건복지부·한국영양학회, 「2020 한국인 영양소 섭취기준」";
+export const KDRI = "보건복지부·한국영양학회, 「2025 한국인 영양소 섭취기준」";
 export const MFDS_STANDARD = "식품의약품안전처, 「건강기능식품의 기준 및 규격」 (기능성 원료별 1일 섭취량과 기능성 내용)";
 export const MFDS_LABEL = "식품의약품안전처, 「건강기능식품의 표시기준」";
 export const FOODSAFETY = "식품안전나라 건강기능식품 정보 (foodsafetykorea.go.kr)";
@@ -457,7 +457,7 @@ export const GUIDES: Guide[] = [
         blocks: [
           {
             type: "p",
-            text: "「2020 한국인 영양소 섭취기준」에서 정한 성인 비타민D 양은 다음과 같아요. 1μg은 40IU입니다.",
+            text: "「2025 한국인 영양소 섭취기준」에서 정한 성인 비타민D 양은 다음과 같아요. 1μg은 40IU입니다.",
           },
           {
             type: "table",

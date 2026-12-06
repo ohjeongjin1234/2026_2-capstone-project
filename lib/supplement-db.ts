@@ -153,7 +153,7 @@ const SAMPLE_SUPPLEMENTS: SupplementRecord[] = [
     category: "미네랄",
     concerns: [],
     effects: ["체내 산소 운반과 혈액 생성에 필요", "에너지 생성에 필요"],
-    dailyIntake: "1일 10~15mg (임신 중에는 의사 안내에 따름)",
+    dailyIntake: "성인 권장섭취량 1일 6~12mg (임신 중에는 의사 안내에 따름)",
     howToTake: "비타민C와 함께 먹으면 흡수가 잘 됩니다. 속이 불편하면 식후에 드세요.",
     cautions: [
       "변비나 검은 변이 생길 수 있어요.",
