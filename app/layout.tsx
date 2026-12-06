@@ -67,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
 
-        <footer className="mt-24 border-t border-line bg-surface">
+        <footer className="mt-24 border-t border-line bg-surface print:hidden">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 text-ink-soft md:flex-row md:justify-between">
             <div className="flex flex-col gap-3">
               <span className="text-xl font-bold tracking-tight text-foreground">

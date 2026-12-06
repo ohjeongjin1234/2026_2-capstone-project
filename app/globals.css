@@ -123,6 +123,23 @@ body {
   }
 }
 
+/* 인쇄: 배경색을 그대로 찍어 색 이름표(흰 글씨)가 사라지지 않게 하고, 광고는 뺀다. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html {
+    /* 글자·여백이 모두 rem 기준이라 기준 크기만 줄이면 전체가 촘촘해진다. */
+    font-size: 13px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  ins.adsbygoogle,
+  .google-auto-placed {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

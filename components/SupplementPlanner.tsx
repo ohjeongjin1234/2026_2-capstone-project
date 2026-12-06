@@ -347,7 +347,8 @@ export default function SupplementPlanner({
       ) : (
         <section aria-labelledby="planner-plan" className="flex flex-col gap-4" aria-live="polite">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="planner-plan" className="text-xl font-bold">
+            <h2 id="planner-plan" className="text-xl font-bold print:text-2xl">
+              <span className="hidden text-base font-semibold text-brand print:block">nutrivida 영양제 플래너</span>
               나의 하루 계획
             </h2>
             <button
@@ -359,7 +360,7 @@ export default function SupplementPlanner({
             </button>
           </div>
           {/* 한눈에 보기: 시간마다 무엇을 먹는지 한 줄씩. 자세한 이유는 아래 시간표에 있다. */}
-          <div className="rounded-3xl bg-mint px-5 py-5 sm:px-6">
+          <div className="break-inside-avoid rounded-3xl bg-mint px-5 py-5 sm:px-6">
             <p className="text-base font-semibold text-brand">
               하루 {plan.length}번 · 영양제 {current.ids.length}가지
               {current.meds.length > 0 && ` · 약 ${current.meds.length}가지`}
@@ -379,7 +380,7 @@ export default function SupplementPlanner({
             </dl>
           </div>
 
-          <h3 className="mt-2 text-lg font-bold">시간별로 자세히</h3>
+          <h3 className="mt-2 break-after-avoid text-lg font-bold">시간별로 자세히</h3>
           <ol className="flex flex-col">
             {plan.map(({ slot, minutes, entries }, index) => (
               <li key={slot} className="flex gap-3 sm:gap-4">
@@ -389,7 +390,7 @@ export default function SupplementPlanner({
                   {index < plan.length - 1 && <span className="w-0.5 flex-1 bg-brand/20" />}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5 pb-7">
-                  <h4 className="flex flex-wrap items-baseline gap-x-2.5">
+                  <h4 className="flex break-after-avoid flex-wrap items-baseline gap-x-2.5">
                     <span className="text-[1.25rem] font-bold text-brand tabular-nums">{formatTime(minutes)}</span>
                     <span className="text-lg font-bold text-foreground">{SLOT_LABEL[slot]}</span>
                   </h4>
@@ -398,7 +399,7 @@ export default function SupplementPlanner({
                       entry.kind === "med" ? (
                         <li
                           key={`med-${entry.id}`}
-                          className="flex items-start gap-3 rounded-2xl border border-violet/25 bg-violet-soft px-5 py-4"
+                          className="flex break-inside-avoid items-start gap-3 rounded-2xl border border-violet/25 bg-violet-soft px-5 py-4"
                         >
                           <span className="mt-0.5 shrink-0 rounded-md bg-violet px-1.5 py-0.5 text-xs font-bold text-white">
                             약
@@ -409,7 +410,7 @@ export default function SupplementPlanner({
                           </span>
                         </li>
                       ) : (
-                        <li key={entry.id} className="rounded-2xl border border-line bg-white px-5 py-4">
+                        <li key={entry.id} className="break-inside-avoid rounded-2xl border border-line bg-white px-5 py-4">
                           <div className="flex flex-wrap items-center gap-2">
                             <Link
                               href={`/supplements/${entry.id}`}
@@ -454,6 +455,10 @@ export default function SupplementPlanner({
             시간은 입력하신 생활 시간을 기준으로 한 예시예요. 식후는 식사를 시작하고 30분 뒤(식사를 마친 직후), 자기
             전은 잠들기 30분 전으로 잡았어요. 제품에 표시된 섭취 방법이 다르면 제품 안내를 따르고, 약 복용 시간은 처방한 의사·약사의 안내가
             먼저예요.
+          </p>
+          {/* 인쇄하면 사이트 아래쪽 안내가 빠지므로, 출처와 주의 문구를 한 줄 남긴다. */}
+          <p className="hidden text-sm leading-6 text-ink-soft print:block">
+            www.nutrivida.kr · 이 계획은 참고용이며 의사·약사의 진료나 상담을 대신하지 않아요.
           </p>
         </section>
       )}

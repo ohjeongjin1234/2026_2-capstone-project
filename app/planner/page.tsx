@@ -24,8 +24,9 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
       : undefined;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 pt-10 pb-16 sm:pt-14">
-      <header className="flex flex-col gap-3">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 pt-10 pb-16 sm:pt-14 print:max-w-none print:px-0 print:pt-0 print:pb-0">
+      {/* 인쇄할 때는 소개 글 대신 계획표만 남긴다. */}
+      <header className="flex flex-col gap-3 print:hidden">
         <p className="text-base font-semibold text-brand-bright">영양제 플래너</p>
         <h1 className="text-[1.9rem] leading-tight font-bold tracking-tight sm:text-[2.3rem]">
           언제, 무엇을 먹을지
