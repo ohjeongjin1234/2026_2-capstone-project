@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# nutrivida
 
-## Getting Started
+**영양제, 뭘 먹을지부터 언제 먹을지까지.** 몇 가지 질문에 답하면 나에게 맞는 영양제를 골라 주고, 먹는 영양제와 약으로 하루 복용 시간표까지 짜 주는 사이트예요.
 
-First, run the development server:
+사이트 주소: [https://www.nutrivida.kr](https://www.nutrivida.kr)
+
+![nutrivida 첫 화면](public/readme.png)
+
+## 만든 이유
+
+영양제 광고와 후기는 많지만, 나한테 왜 필요한지, 먹는 약과 같이 먹어도 되는지, 언제 먹어야 하는지는 알기 어려워요. 영양제를 처음 고르는 사람, 매일 약을 드시는 부모님 세대, 영양제를 여러 개 먹는 사람이 **가입 없이 무료로** 바로 답을 얻을 수 있게 만들었어요.
+
+## 할 수 있는 것
+
+- **맞춤 추천**: 성별, 나이대, 건강 고민, 생활 습관, 먹는 약, 임신 여부를 물어보고 영양제를 골라 줘요. 고른 이유와 주의할 점을 함께 보여 주고, 먹는 약이나 임신 중이라 조심해야 할 영양제는 빼요. 추천마다 쿠팡·네이버에서 제품을 찾아보는 버튼이 있어요.
+- **영양제 플래너**: 먹는 영양제와 약을 고르면 아침·점심·저녁·자기 전 하루 시간표를 만들어 줘요. 철분과 칼슘처럼 흡수를 방해하는 조합은 시간을 떼어 놓고, 비타민D와 칼슘처럼 같이 먹으면 좋은 조합은 묶어 줘요. 고른 내용은 내 브라우저에만 저장되고, 인쇄도 할 수 있어요.
+- **어디에 좋을까? (3D)**: 책상 위 영양제 병을 골라 알약을 먹어 보면, 몸 어디에 도움이 되는지 그림으로 보여 줘요.
+- **영양제 백과**: 영양제 20가지의 효능, 하루 섭취량, 먹는 때, 주의사항을 정리했어요. 건강 고민별로 골라 볼 수 있어요.
+- **영양제 상식**: 라벨 읽는 법, 공복과 식후, 같이 먹으면 좋은 조합 등 상식 글 10편이 있어요.
+- **검색**: 영양제 이름으로 바로 찾을 수 있어요.
+
+## 정보는 이렇게 만들었어요
+
+- 효능 문장은 **식품의약품안전처가 인정한 기능성** 범위에 맞췄어요.
+- 섭취량은 **2020 한국인 영양소 섭취기준**을 따랐어요.
+- 추천은 정해 둔 규칙으로 무료로 만들어요. 이 사이트는 의사·약사의 진료를 대신하지 않아요.
+- 회원가입이 없고, 설문 답변과 플래너 내용은 서버에 저장하지 않아요.
+
+## 사용한 기술
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, three.js (3D 화면), Zod (입력 검사), Vercel (배포)
+
+## 방문자 수 (2026.11.10 ~ 12.07)
+
+| 네이버 클릭 | 구글 클릭 | GA 활성 사용자 |
+|---|---|---|
+| ○회 | ○회 | ○명 |
+
+세 숫자는 세는 방법이 달라 더하지 않았어요.
+
+## 직접 실행하기
 
 ```bash
+npm install
 npm run dev
-# o
-yarn dev
-# or
-pnpm dev
-# or ff
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+브라우저에서 [http://localhost:3000](http://localhost:3000)을 열면 돼요.

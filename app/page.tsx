@@ -142,7 +142,7 @@ export default async function Home() {
             {concerns.map((concern) => (
               <li key={concern.id}>
                 <Link
-                  href={`/supplements#${concern.id}`}
+                  href={`/supplements?concern=${concern.id}`}
                   className="block rounded-full border border-line bg-white px-4 py-2 text-[0.98rem] font-semibold hover:border-brand hover:text-brand"
                 >
                   {concern.label}

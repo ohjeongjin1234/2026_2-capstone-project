@@ -75,7 +75,7 @@ export const BLURB: Record<string, string> = {
 export const BODY_BENEFITS: Record<string, BodyBenefit[]> = {
   multivitamin: [
     { area: "energy", text: "에너지를 만드는 데 필요한 비타민·미네랄을 고루 보충해요.", detail: "B군 비타민과 철·마그네슘 같은 미네랄이 음식이 에너지로 바뀌는 과정마다 쓰여요." },
-    { area: "immunity", text: "정상적인 면역 기능에 필요해요.", detail: "비타민A·C·D와 아연이 면역세포가 제 역할을 하는 데 필요해요." },
+    { area: "immunity", text: "정상적인 면역 기능에 필요해요.", detail: "종합비타민에 든 아연 같은 미네랄이 면역세포가 제 역할을 하는 데 필요해요." },
   ],
   "vitamin-b": [
     { area: "energy", text: "탄수화물·단백질·지방에서 에너지를 만드는 데 필요해요.", detail: "B1·B2·B3·B6가 먹은 음식을 태워 에너지를 만드는 효소를 도와요." },
@@ -83,7 +83,6 @@ export const BODY_BENEFITS: Record<string, BodyBenefit[]> = {
   ],
   "vitamin-d": [
     { area: "bones", text: "칼슘과 인의 흡수를 도와 뼈를 튼튼하게 유지해요.", detail: "장에서 칼슘이 잘 흡수되게 해서, 먹은 칼슘이 뼈까지 가도록 도와요." },
-    { area: "immunity", text: "정상적인 면역 기능에 필요해요.", detail: "면역세포에도 비타민D가 작용하는 자리가 있어요." },
   ],
   calcium: [
     { area: "bones", text: "뼈와 치아를 만들고, 골다공증 발생 위험 감소에 도움을 줘요.", detail: "몸속 칼슘의 99%가 뼈와 치아에 있어요. 나이가 들수록 빠져나가는 양이 늘어 꾸준히 채워야 해요." },

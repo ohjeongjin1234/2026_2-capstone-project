@@ -84,7 +84,7 @@ export const ANSWER_SHORT = {
   habits: Record<(typeof HABITS)[number], string>;
 };
 
-// 설문 답변 전체를 짧은 꼬리표로 바꾼다. 드시는 약 이름은 공유 링크에 담기므로 '드시는 약 있음'으로만 적는다.
+// 설문 답변 전체를 짧은 꼬리표로 바꾼다. 드시는 약 이름은 '드시는 약 있음'으로만 적는다.
 export function answerChips(a: {
   ageGroup?: (typeof AGE_GROUPS)[number];
   sex?: (typeof SEXES)[number];

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Disclaimer from "@/components/Disclaimer";
@@ -8,6 +9,7 @@ import { GUIDES, formatDate } from "@/lib/guides";
 import { CONCERNS } from "@/lib/schema";
 import { getAllSupplements, getSupplement } from "@/lib/supplement-db";
 import { getSupplementDetail } from "@/lib/supplement-details";
+import { getSupplementPhoto } from "@/lib/supplement-photos";
 import { getSiteUrl } from "@/lib/site-url";
 import { SITE_NAME } from "@/lib/site";
 
@@ -25,17 +27,20 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const detail = getSupplementDetail(id);
   if (!supplement || !detail) return {};
   const title = `${supplement.name} 효능, 하루 섭취량, 주의사항`;
+  // 실물 사진이 있으면 공유 이미지로 쓰고, 없으면 사이트 기본 공유 이미지를 쓴다.
+  const shareImage = getSupplementPhoto(id)?.src ?? "/opengraph-image";
   return {
     title,
     description: detail.summary,
     alternates: { canonical: `/supplements/${id}` },
     // 자체 openGraph를 지정하면 app/opengraph-image가 상속되지 않으므로 공유 이미지를 직접 넣는다.
-    openGraph: { type: "article", title, description: detail.summary, modifiedTime: detail.updated, images: "/opengraph-image" },
-    twitter: { card: "summary_large_image", images: "/opengraph-image" },
+    openGraph: { type: "article", title, description: detail.summary, modifiedTime: detail.updated, images: shareImage },
+    twitter: { card: "summary_large_image", images: shareImage },
   };
 }
 
-const h2Class = "text-[1.3rem] leading-snug font-bold tracking-tight";
+// 섹션 제목: 본문보다 확실히 크게, 왼쪽 초록 막대로 새 섹션이 시작되는 곳이 눈에 띄게 한다.
+const h2Class = "border-l-4 border-brand-bright pl-3 text-[1.45rem] leading-snug font-bold tracking-tight";
 const pClass = "text-[1.05rem] leading-8 text-foreground";
 
 function Dots({ items, tone = "brand" }: { items: string[]; tone?: "brand" | "danger" }) {
@@ -60,7 +65,8 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
   const detail = getSupplementDetail(id);
   if (!supplement || !detail) notFound();
 
-  const concernLabels = supplement.concerns.map((c) => CONCERNS.find((x) => x.id === c)!.label);
+  const photo = getSupplementPhoto(id);
+  const concernLabels =supplement.concerns.map((c) => CONCERNS.find((x) => x.id === c)!.label);
   const relatedGuides = detail.guides
     .map((slug) => GUIDES.find((g) => g.slug === slug))
     .filter((g): g is (typeof GUIDES)[number] => Boolean(g));
@@ -106,6 +112,21 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
 
       <article className="mt-4">
         <header className="border-b border-line pb-8">
+          {photo && (
+            <figure className="mb-7">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface">
+                <Image
+                  src={photo.src}
+                  alt={`${supplement.name} 영양제`}
+                  fill
+                  priority
+                  sizes="(min-width: 672px) 632px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              {photo.credit && <figcaption className="mt-2 text-sm text-ink-soft">{photo.credit}</figcaption>}
+            </figure>
+          )}
           <h1 className="text-[1.9rem] leading-snug font-bold tracking-tight sm:text-[2.2rem]">{supplement.name}</h1>
           <p className="mt-4 text-[1.05rem] leading-8 text-ink-soft">{detail.summary}</p>
           {concernLabels.length > 0 && (
@@ -130,7 +151,30 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
           )}
         </header>
 
-        <div className="flex flex-col gap-10 pt-8">
+        {/* 한눈에 보기: 대부분이 찾는 '얼마나, 언제, 무엇을 조심' 세 가지를 글 맨 앞에 모은다. */}
+        <section aria-labelledby="at-a-glance" className="mt-8 rounded-3xl bg-mint px-6 py-6">
+          <h2 id="at-a-glance" className="text-[1.2rem] font-bold text-brand-dark">
+            한눈에 보기
+          </h2>
+          <dl className="mt-4 flex flex-col gap-4">
+            <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <dt className="shrink-0 text-base font-bold text-brand sm:w-28">하루 얼마나</dt>
+              <dd className="text-[1.05rem] leading-7 font-semibold">{supplement.dailyIntake}</dd>
+            </div>
+            <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+              <dt className="shrink-0 text-base font-bold text-brand sm:w-28">언제 먹나요</dt>
+              <dd className="text-[1.05rem] leading-7">{supplement.howToTake}</dd>
+            </div>
+            {supplement.cautions.length > 0 && (
+              <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
+                <dt className="shrink-0 text-base font-bold text-danger sm:w-28">꼭 주의</dt>
+                <dd className="text-[1.05rem] leading-7">{supplement.cautions[0]}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        <div className="flex flex-col gap-14 pt-12">
           <section className="flex flex-col gap-4">
             <h2 className={h2Class}>{supplement.name}, 어떤 영양제인가요</h2>
             {detail.intro.map((text) => (
@@ -278,7 +322,7 @@ export default async function SupplementPage({ params }: { params: Promise<{ id:
       {others.length > 0 && (
         <aside aria-labelledby="related-supplements" className="mt-12">
           <h2 id="related-supplements" className="text-lg font-bold">
-            비슷한 고민에 찾는 영양제
+            비슷한 고민의 영양제
           </h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {others.map((other) => (

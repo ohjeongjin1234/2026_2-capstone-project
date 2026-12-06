@@ -8,7 +8,6 @@ import RecommendHowItWorks from "./RecommendHowItWorks";
 import SupplementCard from "./SupplementCard";
 import { hasBottleStyle } from "./desk/bottle-styles";
 import { CURRENT_TO_IDS, SURVEY_TO_MED } from "@/lib/planner";
-import { SHARE_HASH_PREFIX, decodeSharedResult, encodeSharedResult } from "@/lib/share-result";
 import {
   AGE_GROUPS,
   CONCERNS,
@@ -205,9 +204,7 @@ type Phase =
   | { name: "question"; index: number }
   | { name: "loading" }
   | { name: "error"; message: string }
-  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult; notice?: RecommendNotice }
-  // 다른 사람이 보낸 공유 링크로 들어온 결과
-  | { name: "shared"; source: "ai" | "basic"; result: RecommendationResult; profile: string[] };
+  | { name: "result"; source: "ai" | "basic"; result: RecommendationResult; notice?: RecommendNotice };
 
 // aiEnabled: 서버에 AI 키가 설정돼 있는지. 없으면 처음부터 'AI' 대신 '맞춤 추천'이라고 안내한다.
 export default function RecommendSurvey({ aiEnabled }: { aiEnabled: boolean }) {
@@ -221,16 +218,6 @@ export default function RecommendSurvey({ aiEnabled }: { aiEnabled: boolean }) {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [phase]);
-
-  // 공유 링크(/recommend#r=...)로 들어오면 담긴 결과를 바로 보여준다.
-  useEffect(() => {
-    const { hash } = window.location;
-    if (!hash.startsWith(SHARE_HASH_PREFIX)) return;
-    decodeSharedResult(hash.slice(SHARE_HASH_PREFIX.length)).then((shared) => {
-      if (shared) setPhase({ name: "shared", ...shared });
-      else setPhase({ name: "error", message: "공유 링크가 잘못되었거나 일부가 잘렸어요. 링크를 다시 받아 주세요." });
-    });
-  }, []);
 
   function goTo(index: number) {
     if (index < 0) setPhase({ name: "intro" });
@@ -261,7 +248,6 @@ export default function RecommendSurvey({ aiEnabled }: { aiEnabled: boolean }) {
   }
 
   function restart() {
-    if (window.location.hash) history.replaceState(null, "", window.location.pathname);
     setAnswers(EMPTY_ANSWERS);
     setPhase({ name: "intro" });
   }
@@ -299,8 +285,6 @@ export default function RecommendSurvey({ aiEnabled }: { aiEnabled: boolean }) {
         notice={phase.notice}
         onRestart={restart}
       />;
-  if (phase.name === "shared")
-    return <Result source={phase.source} result={phase.result} profile={phase.profile} onRestart={restart} shared />;
 
   const index = Math.min(phase.index, visible.length - 1);
   const question = visible[index];
@@ -438,7 +422,7 @@ function NextButton({
   const count = question.kind === "multi" ? question.get(answers).length : 1;
   const needsMore = question.kind === "multi" && count < (question.min ?? 0);
   const noneSelected = question.kind === "multi" && count === 0 && !answers.medications;
-  const label = isLast ? (aiEnabled ? "AI 추천 받기" : "추천 받기") : needsMore ? "하나 이상 골라주세요" : noneSelected ? "해당 없어요" : "다음";
+  const label = isLast ? (aiEnabled ? "AI 추천받기" : "추천받기") : needsMore ? "하나 이상 골라주세요" : noneSelected ? "해당 없어요" : "다음";
   return (
     <button type="button" disabled={needsMore} onClick={onNext} className={`${PRIMARY_BUTTON} w-full`}>
       {label}
@@ -522,7 +506,10 @@ function Intro({ count, aiEnabled, onStart }: { count: number; aiEnabled: boolea
       <dl className="mt-10 grid grid-cols-3 divide-x divide-line rounded-2xl bg-surface py-5 text-center">
         <div>
           <dt className="text-sm text-ink-soft">질문</dt>
-          <dd className="mt-1 text-xl font-bold">{count}개</dd>
+          {/* 임신 질문은 여성에게만 나와서 사람마다 하나 차이가 난다. */}
+          <dd className="mt-1 text-xl font-bold">
+            {count}~{count + 1}개
+          </dd>
         </div>
         <div>
           <dt className="text-sm text-ink-soft">걸리는 시간</dt>
@@ -580,7 +567,6 @@ function Result({
   result,
   profile,
   onRestart,
-  shared = false,
   notice,
   takingIds = [],
   medIds = [],
@@ -590,7 +576,6 @@ function Result({
   profile: string[];
   notice?: RecommendNotice;
   onRestart: () => void;
-  shared?: boolean;
   // 이미 먹고 있는 영양제. 플래너로 넘길 때 추천 영양제와 함께 넣는다.
   takingIds?: string[];
   // 설문에서 고른 약. 플래너에 약 먹는 때도 함께 넣는다.
@@ -600,18 +585,23 @@ function Result({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-10 pb-16" aria-live="polite">
       <header className="flex flex-col gap-4">
-        {shared && (
-          <p className="rounded-2xl bg-violet-soft px-5 py-3 text-base font-semibold text-violet">
-            가족이나 지인이 공유한 추천 결과예요. 나에게 맞는 추천은 아래 &lsquo;나도 추천받기&rsquo;로 받아 보세요.
-          </p>
-        )}
         <p className="text-base font-semibold text-brand-bright">
           {source === "ai" ? "AI 맞춤 추천 결과" : "맞춤 추천 결과"}
         </p>
         <h1 className="text-[1.9rem] leading-tight font-bold tracking-tight">
-          나에게 필요한 영양제
-          <br />
-          <span className="text-brand-bright">{result.recommendations.length}가지</span>를 찾았어요
+          {result.recommendations.length > 0 ? (
+            <>
+              나에게 필요한 영양제
+              <br />
+              <span className="text-brand-bright">{result.recommendations.length}가지</span>를 찾았어요
+            </>
+          ) : (
+            <>
+              지금은 바로 권해 드릴
+              <br />
+              영양제가 없어요
+            </>
+          )}
         </h1>
         <p className="-mb-2 text-sm font-medium text-ink-soft">이 답변을 보고 골랐어요</p>
         <ul className="flex flex-wrap gap-1.5" aria-label="반영한 답변">
@@ -622,7 +612,7 @@ function Result({
           ))}
         </ul>
         {result.summary && <p className="rounded-2xl bg-mint px-5 py-4 text-lg leading-8 text-foreground">{result.summary}</p>}
-        {source === "basic" && !shared && <p className="text-base leading-7 text-ink-soft">{BASIC_NOTICE[notice ?? "default"]}</p>}
+        {source === "basic" &&<p className="text-base leading-7 text-ink-soft">{BASIC_NOTICE[notice ?? "default"]}</p>}
       </header>
 
       <section className="flex flex-col gap-4" aria-label="추천 영양제">
@@ -686,66 +676,14 @@ function Result({
         <Disclaimer />
       </div>
 
-      {!shared && <ShareActions source={source} result={result} profile={profile} />}
-
       <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={onRestart} className={SECONDARY_BUTTON}>
-          {shared ? "나도 추천받기" : "처음부터 다시 하기"}
+          처음부터 다시 하기
         </button>
         <Link href="/search" className={PRIMARY_BUTTON}>
           영양제 더 찾아보기
         </Link>
       </div>
     </div>
-  );
-}
-
-// 결과를 링크로 보낸다. 휴대폰에서는 카카오톡 등 공유 창을, 컴퓨터에서는 링크 복사를 쓴다.
-function ShareActions({
-  source,
-  result,
-  profile,
-}: {
-  source: "ai" | "basic";
-  result: RecommendationResult;
-  profile: string[];
-}) {
-  const [message, setMessage] = useState("");
-
-  async function share() {
-    const code = await encodeSharedResult({ source, profile, result });
-    const url = `${window.location.origin}/recommend${SHARE_HASH_PREFIX}${code}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "nutrivida 영양제 추천 결과", url });
-        return;
-      } catch (error) {
-        // 사용자가 공유 창을 닫은 경우는 조용히 끝낸다.
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setMessage("링크를 복사했어요. 카카오톡이나 문자에 붙여넣어 보내세요.");
-    } catch {
-      setMessage("링크를 복사하지 못했어요. 주소창의 주소를 직접 복사해 주세요.");
-      history.replaceState(null, "", url);
-    }
-  }
-
-  return (
-    <section className="flex flex-col gap-3 rounded-3xl border border-line px-6 py-6" aria-label="결과 공유">
-      <h2 className="text-xl font-bold">가족과 함께 보기</h2>
-      <p className="text-base leading-7 text-ink-soft">
-        링크를 받은 사람도 이 결과를 그대로 볼 수 있어요. 결과는 링크 주소 안에만 담기고 사이트에 저장되지 않아요.
-        &lsquo;함께 알아두세요&rsquo;에 드시는 약 이름이 있다면 링크를 받은 사람에게도 보여요.
-      </p>
-      <button type="button" onClick={share} className={PRIMARY_BUTTON}>
-        링크로 공유하기
-      </button>
-      <p role="status" className="text-base font-semibold text-brand">
-        {message}
-      </p>
-    </section>
   );
 }

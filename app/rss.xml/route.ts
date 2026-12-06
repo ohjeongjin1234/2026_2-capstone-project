@@ -21,9 +21,9 @@ export async function GET() {
       guid: `${SITE_URL}/search`,
     },
     {
-      title: "AI 맞춤 영양제 추천",
+      title: "맞춤 영양제 추천",
       link: `${SITE_URL}/recommend`,
-      description: "몇 가지 질문에 답하면 AI가 나에게 필요한 영양제를 골라드립니다.",
+      description: "몇 가지 질문에 답하면 나에게 필요한 영양제와 그 이유를 골라드립니다.",
       pubDate: new Date().toUTCString(),
       guid: `${SITE_URL}/recommend`,
     },

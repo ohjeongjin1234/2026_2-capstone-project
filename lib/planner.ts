@@ -63,24 +63,47 @@ function slotMinutes(routine: Routine): Partial<Record<SlotId, number>> {
 // ---------- 영양제 ----------
 
 // slots: 먹기 좋은 때를 좋은 순서대로. why: 그때 먹는 이유.
-const TIMING: Record<string, { slots: SlotId[]; why: string }> = {
+// second: 하루 양을 두 번에 나눠 먹는 영양제의 두 번째 때(좋은 순서대로). tip: 양이 많을 때 나눠 먹으라는 안내.
+// mealWhy: 빈속이 좋은 영양제를 다른 것과 겹쳐 식후로 옮겼을 때 쓰는 이유 (빈속 이유와 어긋나지 않게).
+const TIMING: Record<string, { slots: SlotId[]; why: string; second?: SlotId[]; tip?: string; mealWhy?: string }> = {
   multivitamin: { slots: ["breakfast", "lunch"], why: "식사 직후에 먹으면 속 쓰림이 덜해요." },
   "vitamin-b": { slots: ["breakfast", "lunch"], why: "활동을 시작할 때 먹어요. 늦은 저녁은 피하세요." },
   "vitamin-d": { slots: ["lunch", "breakfast", "dinner"], why: "기름에 녹아서 식사 직후에 흡수가 잘 돼요." },
-  calcium: { slots: ["dinner", "lunch", "breakfast"], why: "식후에 먹고, 한 번에 500mg을 넘기지 않아요." },
+  calcium: {
+    slots: ["dinner", "lunch", "breakfast"],
+    why: "식후에 먹고, 한 번에 500mg을 넘기지 않아요.",
+    tip: "한 번에 500mg 정도까지 잘 흡수돼요. 하루 500mg 넘게 드시면 두 번에 나눠 드세요.",
+  },
   omega3: { slots: ["lunch", "dinner", "breakfast"], why: "식사 직후에 먹으면 비린 트림이 줄어요." },
   lutein: { slots: ["lunch", "breakfast", "dinner"], why: "기름에 녹아서 식사 직후에 먹어요." },
   probiotics: { slots: ["wake", "breakfast"], why: "제품 안내를 따르되, 매일 같은 때 꾸준히 먹어요." },
-  magnesium: { slots: ["dinner", "bed"], why: "저녁에 먹으면 편안한 휴식에 도움이 돼요." },
-  "vitamin-c": { slots: ["breakfast", "lunch"], why: "물에 녹는 비타민이라 식후에 먹어요." },
+  magnesium: {
+    slots: ["dinner", "bed"],
+    why: "식후에 먹으면 속이 편하고, 저녁에 챙기는 사람이 많아요.",
+    tip: "한 번에 많이 먹으면 설사가 날 수 있어요. 양이 많으면 저녁과 자기 전으로 나눠 드세요.",
+  },
+  "vitamin-c": {
+    slots: ["breakfast", "lunch"],
+    second: ["dinner"],
+    why: "몸에 오래 머물지 않아서, 하루 양을 두 번에 나눠 식후에 먹으면 좋아요.",
+    tip: "하루 500mg 넘게 드실 때 이렇게 두 번에 나눠 드세요. 500mg 이하라면 한 번만 드셔도 돼요.",
+  },
   zinc: { slots: ["lunch", "dinner"], why: "빈속에 먹으면 메스꺼울 수 있어 식후에 먹어요." },
   collagen: { slots: ["wake", "bed", "breakfast"], why: "때는 상관없어요. 매일 같은 때 꾸준히 먹어요." },
   "milk-thistle": { slots: ["dinner", "lunch"], why: "식후에 물과 함께 먹어요." },
-  iron: { slots: ["wake", "breakfast", "lunch"], why: "빈속에 흡수가 잘 돼요. 속이 불편하면 식후로 옮기세요." },
+  iron: {
+    slots: ["wake", "breakfast", "lunch"],
+    why: "빈속에 흡수가 잘 돼요. 속이 불편하면 식후로 옮기세요.",
+    mealWhy: "식후에 먹으면 속이 편해요. 빈속보다 흡수는 조금 줄어요.",
+  },
   folate: { slots: ["breakfast", "lunch"], why: "매일 같은 시간에 먹는 것이 좋아요." },
   coq10: { slots: ["lunch", "breakfast"], why: "기름에 녹아서 식사 직후에 흡수가 잘 돼요." },
   biotin: { slots: ["breakfast", "lunch"], why: "때는 상관없고 하루 한 번이면 돼요." },
-  glucosamine: { slots: ["dinner", "lunch", "breakfast"], why: "식후에 물과 함께 먹어요." },
+  glucosamine: {
+    slots: ["dinner", "lunch", "breakfast"],
+    why: "식후에 물과 함께 먹어요.",
+    tip: "라벨에 '1일 2~3회'라고 적혀 있으면 라벨대로 식후에 나눠 드세요.",
+  },
   "red-ginseng": { slots: ["breakfast", "lunch"], why: "늦게 먹으면 잠이 안 올 수 있어 낮에 먹어요." },
   propolis: { slots: ["lunch", "breakfast"], why: "하루 한 번 물과 함께 먹어요." },
 };
@@ -142,7 +165,7 @@ const APART: { pair: [Entity, Entity]; minutes: number; why: string }[] = [
   ...["calcium", "iron", "magnesium", "multivitamin", "zinc"].map((id) => ({
     pair: ["med:thyroid", id] as [Entity, Entity],
     minutes: 240,
-    why: "갑상선약은 칼슘·철분·마그네슘 같은 미네랄과 가까이 먹으면 약 흡수가 줄어요.",
+    why: "갑상선약은 미네랄과 가까이 먹으면 약 흡수가 줄어요.",
   })),
 ];
 
@@ -166,7 +189,16 @@ export const CURRENT_TO_IDS: Record<(typeof CURRENT_SUPPLEMENTS)[number], string
 // ---------- 계획 만들기 ----------
 
 export type PlanEntry =
-  | { kind: "supplement"; id: string; why: string; note?: string; warning?: string }
+  | {
+      kind: "supplement";
+      id: string;
+      why: string;
+      // apart: 다른 것과 시간을 떼었다는 안내, together: 같이 먹으면 좋다는 안내
+      note?: { kind: "apart" | "together"; text: string };
+      warning?: string;
+      tip?: string;
+      dose?: { n: number; of: number }; // 하루 두 번 나눠 먹는 영양제의 몇 번째인지
+    }
   | { kind: "med"; id: MedId; label: string; why: string };
 
 export type PlanRow = { slot: SlotId; minutes: number; entries: PlanEntry[] };
@@ -181,7 +213,7 @@ export function makePlan({ ids, meds, routine }: PlanInput): PlanRow[] {
   const times = slotMinutes(routine);
   const available = (slot: SlotId) => times[slot] !== undefined;
   const placed = new Map<Entity, SlotId>();
-  const notes = new Map<string, string>();
+  const notes = new Map<string, { kind: "apart" | "together"; text: string }>();
 
   // 약은 의사·약사가 정해 준 때에 먼저 둔다. 고른 때가 없어졌으면(아침을 거름) 가장 가까운 식후로.
   for (const med of meds) {
@@ -210,19 +242,45 @@ export function makePlan({ ids, meds, routine }: PlanInput): PlanRow[] {
       placed.set(id, free);
       if (free !== first) {
         const clash = clashesAt(id, first)[0];
-        notes.set(id, `${clash.why} 그래서 ${clash.minutes / 60}시간 이상 떨어뜨렸어요.`);
+        notes.set(id, { kind: "apart", text: `${clash.why} 그래서 ${clash.minutes / 60}시간 이상 떨어뜨렸어요.` });
       }
     } else {
       // 어디에 둬도 겹치면 먹기 좋은 때에 두고, 간격을 직접 두라고 알려준다.
       placed.set(id, first);
       const clash = clashesAt(id, first)[0];
-      notes.set(id, `${clash.why} 하루 시간표로는 간격을 두기 어려워요. ${clash.minutes / 60}시간 이상 떨어뜨려 드세요.`);
+      notes.set(id, {
+        kind: "apart",
+        text: `${clash.why} 하루 시간표로는 간격을 두기 어려워요. ${clash.minutes / 60}시간 이상 떨어뜨려 드세요.`,
+      });
     }
   }
 
+  // 같이 먹으면 좋은 짝(칼슘+비타민D 등)이 다른 때에 놓였으면, 짝이 좋아하는 때로 옮길 수 있는지 본다.
+  // 옮겨 갈 때가 그 영양제도 먹기 좋은 때이고 다른 것과 겹치지 않을 때만 옮긴다.
+  for (const { pair } of TOGETHER) {
+    const [a, b] = pair;
+    const at = placed.get(a);
+    if (at === undefined || !placed.has(b) || placed.get(b) === at) continue;
+    if (TIMING[b].slots.includes(at) && clashesAt(b, at).length === 0 && !notes.has(b)) placed.set(b, at);
+  }
+
+  // 하루 두 번 나눠 먹는 영양제(비타민C)는 첫 번째와 다른 식후 칸에 한 번 더 둔다.
+  // 지금 나눠 먹는 영양제는 떼어야 하는 조합이 없어서 겹침은 따로 살피지 않는다.
+  const secondAt = new Map<string, SlotId>();
+  for (const id of chosen) {
+    const slot = TIMING[id].second?.find((s) => available(s) && s !== placed.get(id));
+    if (slot) secondAt.set(id, slot);
+  }
+  const takenAt = (id: string) => [placed.get(id), secondAt.get(id)].filter((s): s is SlotId => s !== undefined);
+
   for (const { pair, why } of TOGETHER) {
     const [a, b] = pair;
-    if (placed.has(a) && placed.get(a) === placed.get(b) && !notes.has(a)) notes.set(a, `함께 먹으면 좋아요. ${why}`);
+    if (!placed.has(a) || !placed.has(b) || notes.has(a)) continue;
+    // 다른 때에 놓였어도 같이 먹으면 좋다는 것은 알려 준다.
+    notes.set(a, {
+      kind: "together",
+      text: takenAt(b).includes(placed.get(a)!) ? why : `${why} 같은 때 함께 드셔도 좋아요.`,
+    });
   }
 
   const warnings = new Map<string, string>();
@@ -243,8 +301,25 @@ export function makePlan({ ids, meds, routine }: PlanInput): PlanRow[] {
             return { kind: "med", id: m.id, label: info.label, why: info.fixed ?? "의사·약사가 알려 준 때에 드세요." };
           }),
         ...chosen
-          .filter((id) => placed.get(id) === slot)
-          .map((id): PlanEntry => ({ kind: "supplement", id, why: TIMING[id].why, note: notes.get(id), warning: warnings.get(id) })),
+          .filter((id) => takenAt(id).includes(slot))
+          .map((id): PlanEntry => {
+            const split = secondAt.has(id);
+            const isSecond = secondAt.get(id) === slot;
+            return {
+              kind: "supplement",
+              id,
+              // 빈속이 좋은 영양제를 식후로 옮겼으면 식후에 맞는 이유를 쓴다.
+              why:
+                TIMING[id].mealWhy && MEAL_SLOTS.includes(slot) && TIMING[id].slots[0] !== slot
+                  ? TIMING[id].mealWhy
+                  : TIMING[id].why,
+              // 주의·안내 문구는 한 번만: 첫 번째 때에 붙이고, 나눠 먹는 안내는 마지막 때에 붙인다.
+              note: isSecond ? undefined : notes.get(id),
+              warning: isSecond ? undefined : warnings.get(id),
+              tip: split && !isSecond ? undefined : TIMING[id].tip,
+              dose: split ? { n: isSecond ? 2 : 1, of: 2 } : undefined,
+            };
+          }),
       ],
     }))
     .filter((row) => row.entries.length > 0)
